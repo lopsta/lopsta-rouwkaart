@@ -31,6 +31,7 @@ pnpm-debug.log*
 __prompts/
 __temp/
 assets/
+docs/
 
 # TypeScript incremental cache
 *.tsbuildinfo
