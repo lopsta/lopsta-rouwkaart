@@ -794,10 +794,6 @@ Adressdaten können sensible personenbezogene Informationen enthalten. Benutzeri
 
 ## Lizenzhinweis und Nutzung auf eigenes Risiko
 
-Dieser Abschnitt übernimmt die Lizenz- und Risikohinweise der lopstaKANTOOR-Dokumentation inhaltlich und passt sie namentlich auf `lopstaROUWKAART` an. Die öffentliche Ursprungsseite ist:
-
-[https://lopsta.de/lopsta-kantoor/doku/benutzerhandbuch/lizenz](https://lopsta.de/lopsta-kantoor/doku/benutzerhandbuch/lizenz)
-
 ### Stand
 
 Die zugrunde gelegten Lizenzhinweise haben den Stand 21. April 2026.
