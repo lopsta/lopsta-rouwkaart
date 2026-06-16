@@ -1,0 +1,273 @@
+import { Icon } from '@iconify/react';
+import {
+  Alert,
+  Box,
+  Button,
+  Divider,
+  FormControl,
+  FormControlLabel,
+  FormHelperText,
+  IconButton,
+  InputAdornment,
+  InputLabel,
+  List,
+  ListItemButton,
+  ListItemText,
+  MenuItem,
+  Paper,
+  Select,
+  Stack,
+  Switch,
+  TextField,
+  Tooltip,
+  Typography
+} from '@mui/material';
+import { useAppDispatch, useAppSelector } from '../app/hooks';
+import {
+  createAddress,
+  deleteSelected,
+  refreshSource,
+  saveDraft,
+  selectAddressFile,
+  selectFilteredAddresses,
+  selectHasUnsavedChanges,
+  setMessage,
+  setSearch,
+  updateDraftValue
+} from '../features/addressesSlice';
+import { AddressFile, addressToClipboardText, CATEGORY_OPTIONS, SALUTATION_OPTIONS, validateAddress } from '../../shared/address';
+import { icons } from '../icons/iconifyIcons';
+
+function ToolButton({ label, icon, onClick, disabled = false }: { label: string; icon: typeof icons.save; onClick: () => void; disabled?: boolean }) {
+  return (
+    <Tooltip title={label}>
+      <span>
+        <IconButton onClick={onClick} disabled={disabled} size="small">
+          <Icon icon={icon} width={24} height={24} />
+        </IconButton>
+      </span>
+    </Tooltip>
+  );
+}
+
+async function writeClipboardText(text: string) {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.left = '-9999px';
+  document.body.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+  document.execCommand('copy');
+  textarea.remove();
+}
+
+export function EditPage() {
+  const dispatch = useAppDispatch();
+  const { draft, selectedFilePath, search, errors } = useAppSelector((state) => state.addresses);
+  const addresses = useAppSelector(selectFilteredAddresses);
+  const dirty = useAppSelector(selectHasUnsavedChanges);
+  const validationErrors = validateAddress(draft);
+  const salutationValid = SALUTATION_OPTIONS.includes(draft.NAME.ANREDE as (typeof SALUTATION_OPTIONS)[number]);
+  const salutationHelperText = !draft.NAME.ANREDE.trim()
+    ? 'Anrede ist Pflichtfeld.'
+    : salutationValid
+      ? ''
+      : `Ungültige Anrede: ${draft.NAME.ANREDE}`;
+
+  const update = (path: string[], value: string | number | boolean) => dispatch(updateDraftValue({ path, value }));
+
+  const selectAddress = (address: AddressFile) => {
+    if (dirty && !window.confirm('Ungespeicherte Aenderungen verwerfen?')) return;
+    dispatch(selectAddressFile(address));
+  };
+
+  const save = async () => {
+    if (validationErrors.length > 0) {
+      window.alert(validationErrors.join('\n'));
+      return;
+    }
+    await dispatch(saveDraft());
+  };
+
+  const remove = async () => {
+    if (!selectedFilePath) return;
+    if (!window.confirm(`Datei endgueltig loeschen?\n${selectedFilePath}`)) return;
+    await dispatch(deleteSelected());
+  };
+
+  const copyAddressToClipboard = async () => {
+    const clipboardText = addressToClipboardText(draft);
+    if (!clipboardText) {
+      dispatch(setMessage('Keine Adressdaten zum Kopieren vorhanden.'));
+      return;
+    }
+
+    try {
+      await writeClipboardText(clipboardText);
+      dispatch(setMessage('Adressdaten in die Zwischenablage kopiert.'));
+    } catch {
+      dispatch(setMessage('Adressdaten konnten nicht kopiert werden.'));
+    }
+  };
+
+  return (
+    <Box sx={{ height: '100%', display: 'grid', gridTemplateColumns: 'minmax(280px, 1fr) minmax(520px, 2fr)', gap: 2 }}>
+      <Paper variant="outlined" sx={{ minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+        <Stack direction="row" spacing={0.5} sx={{ p: 1, alignItems: 'center' }}>
+          <ToolButton label="Refresh" icon={icons.refresh} onClick={() => void dispatch(refreshSource())} />
+          <ToolButton label="Neue Adresse" icon={icons.plus} onClick={() => dispatch(createAddress())} />
+          <ToolButton label="Kopieren" icon={icons.copy} onClick={() => void copyAddressToClipboard()} disabled={!draft} />
+          <Box sx={{ flex: 1 }} />
+          {dirty && <Typography variant="caption">Ungespeichert</Typography>}
+        </Stack>
+        <Divider />
+        <List sx={{ flex: 1, overflow: 'auto', py: 0 }}>
+          {addresses.map((item) => (
+            <ListItemButton
+              key={item.filePath}
+              selected={item.filePath === selectedFilePath}
+              onClick={() => selectAddress(item)}
+            >
+              <ListItemText
+                primary={
+                  <Typography noWrap>
+                    {`${item.record.NAME.NACHNAME || '-'}, ${item.record.NAME.VORNAME || item.record.KONTAKT.FIRMA || '-'}`}
+                  </Typography>
+                }
+                secondary={
+                  <Typography noWrap variant="body2" color="text.secondary">
+                    {`${item.record.KONTAKT.FIRMA || item.record.KONTAKT.ORT || ''} ${item.fileName}`}
+                  </Typography>
+                }
+              />
+            </ListItemButton>
+          ))}
+        </List>
+        {errors.length > 0 && (
+          <Alert severity="warning" sx={{ borderRadius: 0 }}>
+            {errors.length} fehlerhafte Datei(en)
+          </Alert>
+        )}
+        <Divider />
+        <Stack direction="row" spacing={1} sx={{ p: 1 }}>
+          <TextField
+            value={search}
+            onChange={(event) => dispatch(setSearch(event.target.value))}
+            size="small"
+            placeholder="Suchen"
+            fullWidth
+            slotProps={{
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <Icon icon={icons.search} aria-hidden />
+                  </InputAdornment>
+                )
+              }
+            }}
+          />
+        </Stack>
+      </Paper>
+
+      <Paper variant="outlined" sx={{ minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+        <Stack direction="row" spacing={0.5} sx={{ p: 1, alignItems: 'center' }}>
+          <ToolButton label="Speichern" icon={icons.save} onClick={() => void save()} />
+          <ToolButton label="Loeschen" icon={icons.delete} onClick={() => void remove()} disabled={!selectedFilePath} />
+          <ToolButton label="Kopieren" icon={icons.copy} onClick={() => void copyAddressToClipboard()} />
+          <Box sx={{ flex: 1 }} />
+          <Typography variant="caption" color={validationErrors.length ? 'error' : dirty ? 'primary' : 'text.secondary'}>
+            {validationErrors.length ? 'Pflichtfelder fehlen' : dirty ? 'Ungespeicherte Aenderungen' : 'Gespeichert'}
+          </Typography>
+        </Stack>
+        <Divider />
+
+        <Box sx={{ flex: 1, minHeight: 0, overflow: 'auto', p: 2 }}>
+          <Stack spacing={2} sx={{ minHeight: '100%' }}>
+            <Typography variant="h6">Name</Typography>
+            <Stack direction="row" spacing={2}>
+              <FormControl fullWidth required error={!salutationValid}>
+                <InputLabel>Anrede</InputLabel>
+                <Select
+                  label="Anrede"
+                  value={salutationValid ? draft.NAME.ANREDE : ''}
+                  onChange={(e) => update(['NAME', 'ANREDE'], e.target.value)}
+                >
+                  {SALUTATION_OPTIONS.map((option) => (
+                    <MenuItem key={option} value={option}>
+                      {option}
+                    </MenuItem>
+                  ))}
+                </Select>
+                {salutationHelperText && <FormHelperText>{salutationHelperText}</FormHelperText>}
+              </FormControl>
+              <TextField label="Titel" value={draft.NAME.TITEL} onChange={(e) => update(['NAME', 'TITEL'], e.target.value)} fullWidth />
+            </Stack>
+            <Stack direction="row" spacing={2}>
+              <TextField required label="Vorname" value={draft.NAME.VORNAME} onChange={(e) => update(['NAME', 'VORNAME'], e.target.value)} fullWidth />
+              <TextField required label="Nachname" value={draft.NAME.NACHNAME} onChange={(e) => update(['NAME', 'NACHNAME'], e.target.value)} fullWidth />
+            </Stack>
+
+            <Typography variant="h6">Kontakt</Typography>
+            <TextField label="Firma" value={draft.KONTAKT.FIRMA} onChange={(e) => update(['KONTAKT', 'FIRMA'], e.target.value)} fullWidth />
+            <TextField label="Firma-Zusatz" value={draft.KONTAKT['FIRMA-ZUSATZ']} onChange={(e) => update(['KONTAKT', 'FIRMA-ZUSATZ'], e.target.value)} fullWidth />
+            <Stack direction="row" spacing={2}>
+              <TextField required label="Strasse" value={draft.KONTAKT.STRASSE} onChange={(e) => update(['KONTAKT', 'STRASSE'], e.target.value)} fullWidth />
+              <TextField label="Hausnummer" value={draft.KONTAKT.HAUSNUMMER} onChange={(e) => update(['KONTAKT', 'HAUSNUMMER'], e.target.value)} sx={{ width: 150 }} />
+            </Stack>
+            <Stack direction="row" spacing={2}>
+              <TextField required label="Postleitzahl" value={draft.KONTAKT.POSTLEITZAHL} onChange={(e) => update(['KONTAKT', 'POSTLEITZAHL'], e.target.value)} sx={{ width: 180 }} />
+              <TextField required label="Ort" value={draft.KONTAKT.ORT} onChange={(e) => update(['KONTAKT', 'ORT'], e.target.value)} fullWidth />
+            </Stack>
+            <Stack direction="row" spacing={2}>
+              <TextField label="Telefon" value={draft.KONTAKT.TELEFON} onChange={(e) => update(['KONTAKT', 'TELEFON'], e.target.value)} fullWidth />
+              <TextField label="Mobile" value={draft.KONTAKT.MOBILE} onChange={(e) => update(['KONTAKT', 'MOBILE'], e.target.value)} fullWidth />
+              <TextField label="E-Mail" value={draft.KONTAKT.EMAIL} onChange={(e) => update(['KONTAKT', 'EMAIL'], e.target.value)} fullWidth />
+            </Stack>
+
+            <Typography variant="h6">Payload</Typography>
+            <Stack direction="row" spacing={3} sx={{ alignItems: 'center' }}>
+              <FormControl sx={{ minWidth: 260 }}>
+                <InputLabel>Kategorie</InputLabel>
+                <Select
+                  label="Kategorie"
+                  value={draft.PAYLOAD.KATEGORIE}
+                  onChange={(e) => update(['PAYLOAD', 'KATEGORIE'], Number(e.target.value))}
+                >
+                  {CATEGORY_OPTIONS.map((option) => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <FormControlLabel control={<Switch checked={draft.PAYLOAD.INFO} onChange={(e) => update(['PAYLOAD', 'INFO'], e.target.checked)} />} label="Info" />
+              <FormControlLabel control={<Switch checked={draft.PAYLOAD.BEERDIGUNG} onChange={(e) => update(['PAYLOAD', 'BEERDIGUNG'], e.target.checked)} />} label="Beerdigung" />
+              <FormControlLabel control={<Switch checked={draft.PAYLOAD.TRAUERFEIER} onChange={(e) => update(['PAYLOAD', 'TRAUERFEIER'], e.target.checked)} />} label="Trauerfeier" />
+            </Stack>
+
+            <Typography variant="h6">Notiz</Typography>
+            <TextField
+              value={draft.NOTIZ}
+              onChange={(e) => update(['NOTIZ'], e.target.value)}
+              multiline
+              minRows={6}
+              sx={{ flex: 1 }}
+              fullWidth
+            />
+          </Stack>
+        </Box>
+        <Box sx={{ p: 2, pt: 0 }}>
+          <Button variant="contained" size="large" fullWidth onClick={() => void save()}>
+            Speichern
+          </Button>
+        </Box>
+      </Paper>
+    </Box>
+  );
+}

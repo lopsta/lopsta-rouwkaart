@@ -1,0 +1,27 @@
+{
+  "step": "home-user-doc-license",
+  "requirementsDocumented": true,
+  "conceptVersioned": true,
+  "conceptFile": "docs/concepts/2026-06-15_v04_home-benutzerdoku-lizenz.md",
+  "implementationApproved": true,
+  "implementationComplete": true,
+  "completedImplementationStep": "home-user-doc-license",
+  "securityReviewed": true,
+  "qaReviewed": true,
+  "testsPassed": false,
+  "documentationComplete": true,
+  "nextAllowedStep": "none-for-current-scope",
+  "knownRegressions": [],
+  "blockedChecks": [
+    {
+      "command": "npm test",
+      "reason": "src/tests/electronBridgeSmoke.test.ts fails because Electron renderer/GPU launch fails before the preload bridge assertion in this environment."
+    }
+  ],
+  "passedChecks": [
+    "npx tsc --noEmit",
+    "npm run build",
+    "in-app-browser-static-build-home-page-smoke",
+    "in-app-browser-static-build-home-page-mobile-overflow-check"
+  ]
+}

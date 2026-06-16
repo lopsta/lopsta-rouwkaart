@@ -1,0 +1,27 @@
+{
+   "ID" : "",
+    "NAME" : {
+        "ANREDE" : "",
+        "NACHNAME" : "",
+        "VORNAME" : "",
+        "TITEL" : ""
+    },
+    "KONTAKT" : {
+        "FIRMA" : "",
+        "FIRMA-ZUSATZ" : "",
+        "STRASSE" : "",
+        "HAUSNUMMER" : "",
+        "POSTLEITZAHL" : "",
+        "ORT" : "",
+        "TELEFON" : "",
+        "MOBILE" : "",
+        "EMAIL" : ""
+    },
+    "PAYLOAD" : {
+        "KATEGORIE" : 0,
+        "INFO" : true,
+        "BEERDIGUNG" : false,
+        "TRAUERFEIER" : false
+    },
+    "NOTIZ" : ""
+}

@@ -1,0 +1,52 @@
+{
+  "name": "lopsta-rouwkaart",
+  "version": "0.1.0",
+  "description": "Lokale Electron-App zur Verwaltung von Adressen und Etiketten für Trauerkarten.",
+  "main": "electron/main.cjs",
+  "author": "lopsta",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .\"",
+    "start": "npm run dev",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run",
+    "package": "npm run build && electron-forge package",
+    "make": "npm run build && electron-forge make"
+  },
+  "dependencies": {
+    "@emotion/react": "latest",
+    "@emotion/styled": "latest",
+    "@iconify/react": "latest",
+    "@mui/material": "latest",
+    "@reduxjs/toolkit": "latest",
+    "electron-squirrel-startup": "^1.0.1",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-redux": "latest",
+    "react-router-dom": "latest"
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "latest",
+    "@electron-forge/maker-squirrel": "latest",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@vitejs/plugin-react": "latest",
+    "concurrently": "latest",
+    "cross-env": "latest",
+    "electron": "latest",
+    "typescript": "latest",
+    "vite": "latest",
+    "vitest": "latest",
+    "wait-on": "latest"
+  },
+  "overrides": {
+    "@electron/rebuild": "4.0.4",
+    "tar": "7.5.16",
+    "tmp": "0.2.7"
+  },
+  "config": {
+    "forge": "./forge.config.cjs"
+  }
+}
