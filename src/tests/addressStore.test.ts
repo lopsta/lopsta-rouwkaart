@@ -69,6 +69,23 @@ describe('address store directory loading', () => {
 });
 
 describe('address store saving and deleting', () => {
+  it('saves namesakes separately and completes an address after reloading', () => {
+    const record = emptyAddress();
+    expect(saveAddress({ record, targetDirectory: tempDir }).ok).toBe(false);
+    record.NAME.NACHNAME = 'Muster';
+    const first = saveAddress({ record, targetDirectory: tempDir }).address;
+    const second = saveAddress({ record, targetDirectory: tempDir }).address;
+    expect(first.fileName).toBe('muster.json');
+    expect(second.fileName).toBe('muster__2.json');
+    const loaded = JSON.parse(readFileSync(first.filePath, 'utf8'));
+    loaded.NAME.VORNAME = 'Anna';
+    const saved = saveAddress({ record: loaded, previousFilePath: first.filePath });
+    expect(saved.address.fileName).toBe('muster__anna.json');
+    expect(saved.address.record.ID).toBe(first.record.ID);
+    expect(existsSync(first.filePath)).toBe(false);
+    expect(loadDirectory(tempDir).addresses).toHaveLength(2);
+  });
+
   it('saves a new address file and generates a missing id', () => {
     const record = createRecord();
 

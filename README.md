@@ -62,25 +62,10 @@ Benutzerinnen und Benutzer können Personenadressen und Firmenadressen pflegen. 
 
 ### Validierung
 
-Vor dem Speichern prüft die App zentrale Pflichtfelder. Ohne gültige Pflichtfelder wird kein Datensatz gespeichert.
+Zum Speichern genügt ein Nachname. Weitere Angaben können später ergänzt werden.
+Im rechten Formularbereich weist ein Panel auf fehlende oder auffällige Werte bei Anrede, Vorname, Straße, Hausnummer, Postleitzahl und Ort hin. Für Postleitzahlen gilt die deutsche Form mit fünf Ziffern als Richtwert. Hinweise verhindern das Speichern nicht.
 
-Pflichtfelder für Personenadressen:
-
-- Anrede,
-- Nachname,
-- Vorname,
-- Straße,
-- Postleitzahl,
-- Ort.
-
-Pflichtfelder für Firmenadressen:
-
-- Anrede,
-- Nachname,
-- Firma,
-- Straße,
-- Postleitzahl,
-- Ort.
+Unter **Einstellungen → Hinweispanel im Adressformular** lässt sich die Anzeige dauerhaft festlegen. Zur Auswahl stehen „Immer anzeigen“, „Nur bei Hinweisen“ (Standard) und „Nie anzeigen“.
 
 Die Anrede ist eine feste Auswahl. Zulässig sind:
 
@@ -193,6 +178,7 @@ Beim Speichern erzeugt die App bei neuen Datensätzen automatisch eine Lopsta-UI
 
 Der Dateiname wird aus den Namensfeldern abgeleitet:
 
+- Nur Nachname: `nachname.json`
 - Personenadresse: `nachname__vorname.json`
 - Firmenadresse ohne Vorname: `nachname__firma.json`
 
@@ -278,16 +264,16 @@ Die App erwartet die Struktur aus `formate/json/adresse.template.json`.
 | Feld | Bedeutung |
 | --- | --- |
 | `ID` | Fachliche eindeutige Kennung im Lopsta-Format. |
-| `NAME.ANREDE` | Pflichtauswahl für Herr, Frau, Familie oder Firma. |
+| `NAME.ANREDE` | Auswahl für Herr, Frau, Familie oder Firma. |
 | `NAME.NACHNAME` | Pflichtfeld und Bestandteil des Dateinamens. |
-| `NAME.VORNAME` | Pflichtfeld bei Personenadressen. |
+| `NAME.VORNAME` | Optionaler Vorname. |
 | `NAME.TITEL` | Optionaler Titel für Anschrift und Etikett. |
 | `KONTAKT.FIRMA` | Firma oder Organisation; macht den Datensatz zur Firmenadresse. |
 | `KONTAKT.FIRMA-ZUSATZ` | Optionaler Zusatz für Firmenanschriften. |
-| `KONTAKT.STRASSE` | Pflichtfeld für die Straßenzeile. |
+| `KONTAKT.STRASSE` | Optionale Angabe für die Straßenzeile. |
 | `KONTAKT.HAUSNUMMER` | Optionaler Teil der Straßenzeile. |
-| `KONTAKT.POSTLEITZAHL` | Pflichtfeld für die Ortszeile. |
-| `KONTAKT.ORT` | Pflichtfeld für die Ortszeile. |
+| `KONTAKT.POSTLEITZAHL` | Optionale Angabe für die Ortszeile. |
+| `KONTAKT.ORT` | Optionale Angabe für die Ortszeile. |
 | `KONTAKT.TELEFON` | Optionaler Such- und Kontaktwert. |
 | `KONTAKT.MOBILE` | Optionaler Kontaktwert. |
 | `KONTAKT.EMAIL` | Optionaler Such- und Kontaktwert. |

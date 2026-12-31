@@ -39,16 +39,13 @@ function isCompanyAddress(record) {
 }
 
 function filenameBase(record) {
-  const lastName = normalizePart(record?.NAME?.NACHNAME);
-  const firstName = normalizePart(record?.NAME?.VORNAME);
-  const company = normalizePart(record?.KONTAKT?.FIRMA);
-  if (!lastName) throw new Error('Nachname fehlt. Dateiname kann nicht gebildet werden.');
-  if (isCompanyAddress(record) && !firstName) {
-    if (!company) throw new Error('Firma fehlt. Dateiname kann nicht gebildet werden.');
-    return `${lastName}__${company}`;
-  }
-  if (!firstName) throw new Error('Vorname fehlt. Dateiname kann nicht gebildet werden.');
-  return `${lastName}__${firstName}`;
+  const surname = record?.NAME?.NACHNAME?.trim();
+  if (!surname) throw new Error('Nachname fehlt. Dateiname kann nicht gebildet werden.');
+  const lastName = normalizePart(surname) || 'adresse';
+  const addition = normalizePart(record.NAME.VORNAME || '') || normalizePart(record.KONTAKT?.FIRMA || '');
+  if (addition) return `${lastName}__${addition}`;
+  // Windows reserves device names even with a .json extension.
+  return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(lastName) ? `_${lastName}` : lastName;
 }
 
 function uniqueJsonPath(directoryPath, record, previousFilePath) {

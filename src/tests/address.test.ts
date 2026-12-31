@@ -4,6 +4,7 @@ import {
   buildJsonFilename,
   emptyAddress,
   normalizeFilenamePart,
+  addressHints,
   SALUTATION_OPTIONS,
   validateAddress
 } from '../shared/address';
@@ -29,45 +30,41 @@ describe('filename normalization', () => {
 });
 
 describe('address validation', () => {
-  it('requires salutation', () => {
+  it('blocks only blank surnames', () => {
     const record = emptyAddress();
-
-    expect(validateAddress(record)).toContain('Anrede ist Pflichtfeld.');
+    record.NAME.NACHNAME = '   ';
+    expect(validateAddress(record)).toHaveLength(1);
+    record.NAME.NACHNAME = 'Müller';
+    expect(validateAddress(record)).toEqual([]);
+    expect(buildJsonFilename(record)).toBe('mueller.json');
+    expect(addressHints(record)).toEqual([
+      'Anrede fehlt', 'Vorname fehlt', 'Straße fehlt', 'Hausnummer fehlt', 'Postleitzahl fehlt', 'Ort fehlt'
+    ]);
   });
 
-  it('accepts only configured salutations', () => {
-    SALUTATION_OPTIONS.forEach((salutation) => {
-      const record = emptyAddress();
-      record.NAME.ANREDE = salutation;
-
-      expect(validateAddress(record)).not.toContain('Anrede muss Herr, Frau, Familie oder Firma sein.');
-    });
-
+  it('reports questionable entries without preventing a save', () => {
     const record = emptyAddress();
-    record.NAME.ANREDE = 'Eheleute';
-
-    expect(validateAddress(record)).toContain('Anrede muss Herr, Frau, Familie oder Firma sein.');
+    Object.assign(record.NAME, { NACHNAME: 'Li', ANREDE: 'Eheleute', VORNAME: '123' });
+    Object.assign(record.KONTAKT, { STRASSE: '???', HAUSNUMMER: 'abc', POSTLEITZAHL: '12', ORT: '123' });
+    expect(addressHints(record)).toHaveLength(6);
+    expect(validateAddress(record)).toEqual([]);
   });
 
-  it('requires first name for person addresses', () => {
+  it('clears hints after corrections', () => {
     const record = emptyAddress();
-    record.NAME.ANREDE = 'Herr';
+    record.NAME.VORNAME = 'Anna-Luise';
+    Object.assign(record.KONTAKT, { STRASSE: 'Am Markt', HAUSNUMMER: '12 a', POSTLEITZAHL: '01067', ORT: 'Dresden' });
+    for (const option of SALUTATION_OPTIONS) {
+      record.NAME.ANREDE = option;
+      expect(addressHints(record)).toEqual([]);
+    }
+  });
+
+  it('keeps company addresses without a given name savable', () => {
+    const record = emptyAddress();
     record.NAME.NACHNAME = 'Muster';
-    record.KONTAKT.STRASSE = 'Hauptstrasse';
-    record.KONTAKT.POSTLEITZAHL = '12345';
-    record.KONTAKT.ORT = 'Berlin';
-    expect(validateAddress(record)).toContain('Vorname ist Pflichtfeld.');
-  });
-
-  it('does not require first name for company addresses', () => {
-    const record = emptyAddress();
-    record.NAME.ANREDE = 'Firma';
-    record.NAME.NACHNAME = 'Muster';
-    record.KONTAKT.FIRMA = 'Lopsta GmbH';
-    record.KONTAKT.STRASSE = 'Hauptstrasse';
-    record.KONTAKT.POSTLEITZAHL = '12345';
-    record.KONTAKT.ORT = 'Berlin';
-    expect(validateAddress(record)).not.toContain('Vorname ist Pflichtfeld.');
+    record.KONTAKT.FIRMA = 'Firma';
+    expect(validateAddress(record)).toEqual([]);
   });
 });
 

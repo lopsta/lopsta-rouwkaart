@@ -12,6 +12,7 @@ import { getLopstaApi } from '../services/lopstaApi';
 export type Settings = {
   addressDirectory: string;
   labelCssPath: string;
+  hintMode?: import('../../shared/address').HintMode;
 };
 
 type LoadedAddressData = {

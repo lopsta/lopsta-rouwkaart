@@ -8,7 +8,6 @@ import {
   Divider,
   FormControl,
   FormControlLabel,
-  FormHelperText,
   IconButton,
   InputAdornment,
   InputLabel,
@@ -37,7 +36,7 @@ import {
   setSearch,
   updateDraftValue
 } from '../features/addressesSlice';
-import { AddressFile, addressToClipboardText, CATEGORY_OPTIONS, SALUTATION_OPTIONS, validateAddress } from '../../shared/address';
+import { AddressFile, addressToClipboardText, CATEGORY_OPTIONS, SALUTATION_OPTIONS, addressHints, validateAddress } from '../../shared/address';
 import { icons } from '../icons/iconifyIcons';
 
 function ToolButton({ label, icon, onClick, disabled = false }: { label: string; icon: typeof icons.save; onClick: () => void; disabled?: boolean }) {
@@ -71,18 +70,15 @@ async function writeClipboardText(text: string) {
 
 export function EditPage() {
   const dispatch = useAppDispatch();
-  const { draft, selectedFilePath, search, errors } = useAppSelector((state) => state.addresses);
+  const { draft, selectedFilePath, search, errors, settings } = useAppSelector((state) => state.addresses);
   const addresses = useAppSelector(selectFilteredAddresses);
   const dirty = useAppSelector(selectHasUnsavedChanges);
   const validationErrors = validateAddress(draft);
   const [invalidDraft, setInvalidDraft] = useState<string | null>(null);
   const draftKey = selectedFilePath || draft.ID;
   const salutationValid = SALUTATION_OPTIONS.includes(draft.NAME.ANREDE as (typeof SALUTATION_OPTIONS)[number]);
-  const salutationHelperText = !draft.NAME.ANREDE.trim()
-    ? 'Anrede ist Pflichtfeld.'
-    : salutationValid
-      ? ''
-      : `Ungültige Anrede: ${draft.NAME.ANREDE}`;
+  const hints = addressHints(draft);
+  const showHints = settings.hintMode === 'always' || (settings.hintMode !== 'never' && hints.length > 0);
 
   const update = (path: string[], value: string | number | boolean) => dispatch(updateDraftValue({ path, value }));
 
@@ -184,39 +180,52 @@ export function EditPage() {
           <ToolButton label="Kopieren" icon={icons.copy} onClick={() => void copyAddressToClipboard()} />
           <Box sx={{ flex: 1 }} />
           <Typography variant="caption" color={validationErrors.length ? 'error' : dirty ? 'primary' : 'text.secondary'}>
-            {validationErrors.length ? 'Pflichtfelder fehlen' : dirty ? 'Ungespeicherte Aenderungen' : 'Gespeichert'}
+            {validationErrors.length ? 'Nachname fehlt' : dirty ? 'Ungespeicherte Aenderungen' : 'Gespeichert'}
           </Typography>
         </Stack>
         <Divider />
         {invalidDraft === draftKey && validationErrors.length > 0 && (
-          <Alert severity="warning" onClose={() => setInvalidDraft(null)}>
+          <Alert severity="error" onClose={() => setInvalidDraft(null)}>
             {validationErrors.join(' ')}
           </Alert>
+        )}
+
+        {showHints && (
+          <Paper component="aside" aria-label="Adresshinweise" square variant="outlined"
+            sx={{ px: 2, py: 1, bgcolor: 'action.hover', borderWidth: '0 0 1px' }}>
+            <Typography variant="subtitle2">Adresshinweise</Typography>
+            <Typography variant="body2" aria-live="polite">
+              {hints.length ? hints.join(' · ') : 'Keine Hinweise.'}
+            </Typography>
+          </Paper>
         )}
 
         <Box sx={{ flex: 1, minHeight: 0, overflow: 'auto', p: 2 }}>
           <Stack spacing={2} sx={{ minHeight: '100%' }}>
             <Typography variant="h6">Name</Typography>
             <Stack direction="row" spacing={2}>
-              <FormControl fullWidth required error={!salutationValid}>
+              <FormControl fullWidth>
                 <InputLabel>Anrede</InputLabel>
                 <Select
                   label="Anrede"
-                  value={salutationValid ? draft.NAME.ANREDE : ''}
+                  value={draft.NAME.ANREDE}
                   onChange={(e) => update(['NAME', 'ANREDE'], e.target.value)}
                 >
+                  <MenuItem value=""><em>Keine Anrede</em></MenuItem>
+                  {!salutationValid && draft.NAME.ANREDE && (
+                    <MenuItem value={draft.NAME.ANREDE} disabled>{draft.NAME.ANREDE}</MenuItem>
+                  )}
                   {SALUTATION_OPTIONS.map((option) => (
                     <MenuItem key={option} value={option}>
                       {option}
                     </MenuItem>
                   ))}
                 </Select>
-                {salutationHelperText && <FormHelperText>{salutationHelperText}</FormHelperText>}
               </FormControl>
               <TextField label="Titel" value={draft.NAME.TITEL} onChange={(e) => update(['NAME', 'TITEL'], e.target.value)} fullWidth />
             </Stack>
             <Stack direction="row" spacing={2}>
-              <TextField required label="Vorname" value={draft.NAME.VORNAME} onChange={(e) => update(['NAME', 'VORNAME'], e.target.value)} fullWidth />
+              <TextField label="Vorname" value={draft.NAME.VORNAME} onChange={(e) => update(['NAME', 'VORNAME'], e.target.value)} fullWidth />
               <TextField required label="Nachname" value={draft.NAME.NACHNAME} onChange={(e) => update(['NAME', 'NACHNAME'], e.target.value)} fullWidth />
             </Stack>
 
@@ -224,12 +233,12 @@ export function EditPage() {
             <TextField label="Firma" value={draft.KONTAKT.FIRMA} onChange={(e) => update(['KONTAKT', 'FIRMA'], e.target.value)} fullWidth />
             <TextField label="Firma-Zusatz" value={draft.KONTAKT['FIRMA-ZUSATZ']} onChange={(e) => update(['KONTAKT', 'FIRMA-ZUSATZ'], e.target.value)} fullWidth />
             <Stack direction="row" spacing={2}>
-              <TextField required label="Strasse" value={draft.KONTAKT.STRASSE} onChange={(e) => update(['KONTAKT', 'STRASSE'], e.target.value)} fullWidth />
+              <TextField label="Straße" value={draft.KONTAKT.STRASSE} onChange={(e) => update(['KONTAKT', 'STRASSE'], e.target.value)} fullWidth />
               <TextField label="Hausnummer" value={draft.KONTAKT.HAUSNUMMER} onChange={(e) => update(['KONTAKT', 'HAUSNUMMER'], e.target.value)} sx={{ width: 150 }} />
             </Stack>
             <Stack direction="row" spacing={2}>
-              <TextField required label="Postleitzahl" value={draft.KONTAKT.POSTLEITZAHL} onChange={(e) => update(['KONTAKT', 'POSTLEITZAHL'], e.target.value)} sx={{ width: 180 }} />
-              <TextField required label="Ort" value={draft.KONTAKT.ORT} onChange={(e) => update(['KONTAKT', 'ORT'], e.target.value)} fullWidth />
+              <TextField label="Postleitzahl" value={draft.KONTAKT.POSTLEITZAHL} onChange={(e) => update(['KONTAKT', 'POSTLEITZAHL'], e.target.value)} sx={{ width: 180 }} />
+              <TextField label="Ort" value={draft.KONTAKT.ORT} onChange={(e) => update(['KONTAKT', 'ORT'], e.target.value)} fullWidth />
             </Stack>
             <Stack direction="row" spacing={2}>
               <TextField label="Telefon" value={draft.KONTAKT.TELEFON} onChange={(e) => update(['KONTAKT', 'TELEFON'], e.target.value)} fullWidth />

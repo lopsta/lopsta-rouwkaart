@@ -1,6 +1,6 @@
-import { Box, Button, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Box, Button, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
-import { chooseInitialDirectory, chooseLabelCss, generateLabelCss } from '../features/addressesSlice';
+import { chooseInitialDirectory, chooseLabelCss, generateLabelCss, updateSettings } from '../features/addressesSlice';
 
 export function SettingsPage() {
   const dispatch = useAppDispatch();
@@ -11,9 +11,27 @@ export function SettingsPage() {
       <Box>
         <Typography variant="h5">Einstellungen</Typography>
         <Typography variant="body2" color="text.secondary">
-          Zentrale Einstellungen für Adressordner und Etiketten-CSS.
+          Zentrale Einstellungen für Adressordner, Adresshinweise und Etiketten-CSS.
         </Typography>
       </Box>
+
+      <Paper variant="outlined" sx={{ p: 2 }}>
+        <TextField
+          select fullWidth label="Hinweispanel im Adressformular"
+          value={settings.hintMode ?? 'auto'}
+          onChange={({ target }) => {
+            const mode = target.value;
+            if (mode === 'always' || mode === 'auto' || mode === 'never') {
+              void dispatch(updateSettings({ hintMode: mode }));
+            }
+          }}
+          helperText="Nur der Nachname ist zum Speichern erforderlich."
+        >
+          <MenuItem value="always">Immer anzeigen</MenuItem>
+          <MenuItem value="auto">Nur bei Hinweisen</MenuItem>
+          <MenuItem value="never">Nie anzeigen</MenuItem>
+        </TextField>
+      </Paper>
 
       <Paper variant="outlined" sx={{ p: 2 }}>
         <Stack spacing={2}>

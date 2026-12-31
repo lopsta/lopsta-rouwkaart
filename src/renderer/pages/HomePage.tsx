@@ -153,15 +153,14 @@ export function HomePage() {
           </Typography>
         </HelpTopic>
 
-        <HelpTopic title="Pflichtfelder und Anrede">
+        <HelpTopic title="Nachname und Adresshinweise">
           <Typography>
-            Eine Adresse kann nur gespeichert werden, wenn alle fachlich notwendigen Felder gültig sind. Pflichtfelder
-            sind Anrede, Nachname, Straße, Postleitzahl und Ort. Bei Personenadressen ist zusätzlich der Vorname
-            erforderlich.
+            Zum Speichern genügt der Nachname. Weitere Angaben können Sie später ergänzen.
+            Das Hinweispanel prüft Anrede, Vorname, Straße, Hausnummer, Postleitzahl und Ort.
+            Für die Postleitzahl erwartet es fünf Ziffern. Abweichungen verhindern das Speichern nicht.
           </Typography>
           <Typography>
-            Die Anrede wird aus „Herr“, „Frau“, „Familie“ oder „Firma“ ausgewählt. Leere oder abweichende Werte gelten
-            als ungültig und verhindern das Speichern, bis ein gültiger Auswahlwert gesetzt wurde.
+            Unter Einstellungen können Sie das Panel immer, nur bei Hinweisen oder nie anzeigen lassen.
           </Typography>
         </HelpTopic>
 

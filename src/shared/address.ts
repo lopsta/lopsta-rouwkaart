@@ -109,23 +109,13 @@ export function isCompanyAddress(record: AddressRecord): boolean {
 }
 
 export function buildFilenameBase(record: AddressRecord): string {
-  const lastName = normalizeFilenamePart(record.NAME.NACHNAME);
-  const firstName = normalizeFilenamePart(record.NAME.VORNAME);
-  const company = normalizeFilenamePart(record.KONTAKT.FIRMA);
-
-  if (!lastName) {
-    throw new Error('Nachname fehlt. Dateiname kann nicht gebildet werden.');
-  }
-  if (isCompanyAddress(record) && !firstName) {
-    if (!company) {
-      throw new Error('Firma fehlt. Dateiname kann nicht gebildet werden.');
-    }
-    return `${lastName}__${company}`;
-  }
-  if (!firstName) {
-    throw new Error('Vorname fehlt. Dateiname kann nicht gebildet werden.');
-  }
-  return `${lastName}__${firstName}`;
+  const surname = record?.NAME?.NACHNAME?.trim();
+  if (!surname) throw new Error('Nachname fehlt. Dateiname kann nicht gebildet werden.');
+  const lastName = normalizeFilenamePart(surname) || 'adresse';
+  const addition = normalizeFilenamePart(record.NAME.VORNAME || '') || normalizeFilenamePart(record.KONTAKT?.FIRMA || '');
+  if (addition) return `${lastName}__${addition}`;
+  // Windows reserves device names even with a .json extension.
+  return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(lastName) ? `_${lastName}` : lastName;
 }
 
 export function buildJsonFilename(record: AddressRecord): string {
@@ -133,22 +123,27 @@ export function buildJsonFilename(record: AddressRecord): string {
 }
 
 export function validateAddress(record: AddressRecord): string[] {
-  const errors: string[] = [];
-  const company = isCompanyAddress(record);
+  return record.NAME.NACHNAME.trim() ? [] : ['Bitte einen Nachnamen eingeben.'];
+}
 
-  if (!record.NAME.ANREDE.trim()) {
-    errors.push('Anrede ist Pflichtfeld.');
-  } else if (!SALUTATION_OPTIONS.includes(record.NAME.ANREDE as (typeof SALUTATION_OPTIONS)[number])) {
-    errors.push('Anrede muss Herr, Frau, Familie oder Firma sein.');
+export type HintMode = 'always' | 'auto' | 'never';
+
+export function addressHints({ NAME, KONTAKT }: AddressRecord): string[] {
+  const hints: string[] = [];
+  function check(label: string, value: string, pattern: RegExp) {
+    const text = value.trim();
+    if (!text) hints.push(label + ' fehlt');
+    else if (!pattern.test(text)) hints.push(label + ' prüfen');
   }
-  if (!record.NAME.NACHNAME.trim()) errors.push('Nachname ist Pflichtfeld.');
-  if (!company && !record.NAME.VORNAME.trim()) errors.push('Vorname ist Pflichtfeld.');
-  if (company && !record.KONTAKT.FIRMA.trim()) errors.push('Firma ist Pflichtfeld.');
-  if (!record.KONTAKT.STRASSE.trim()) errors.push('Strasse ist Pflichtfeld.');
-  if (!record.KONTAKT.POSTLEITZAHL.trim()) errors.push('Postleitzahl ist Pflichtfeld.');
-  if (!record.KONTAKT.ORT.trim()) errors.push('Ort ist Pflichtfeld.');
 
-  return errors;
+  if (!NAME.ANREDE.trim()) hints.push('Anrede fehlt');
+  else if (!SALUTATION_OPTIONS.some(option => option === NAME.ANREDE)) hints.push('Anrede prüfen');
+  check('Vorname', NAME.VORNAME, /^(?=.*\p{L})[\p{L}\p{M} .’'–-]+$/u);
+  check('Straße', KONTAKT.STRASSE, /\p{L}/u);
+  check('Hausnummer', KONTAKT.HAUSNUMMER, /^\d[\d\p{L} ./–-]*$/u);
+  check('Postleitzahl', KONTAKT.POSTLEITZAHL, /^\d{5}$/);
+  check('Ort', KONTAKT.ORT, /\p{L}/u);
+  return hints;
 }
 
 function cleanLine(value: string): string {
