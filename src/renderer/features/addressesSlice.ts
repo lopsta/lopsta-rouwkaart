@@ -1,4 +1,4 @@
-import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { current, isDraft, createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import {
   AddressError,
   AddressFile,
@@ -115,7 +115,7 @@ const selectAddress = (state: AddressesState, address?: AddressFile) => {
     return;
   }
   state.selectedFilePath = address.filePath;
-  state.draft = structuredClone(address.record);
+  state.draft = structuredClone(isDraft(address.record) ? current(address.record) : address.record);
   state.originalDraftJson = JSON.stringify(state.draft);
 };
 

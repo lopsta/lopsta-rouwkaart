@@ -1,7 +1,10 @@
 import { Box, Paper, Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
-import licenseMarkdown from '../../../assets/Lizenz__001.md?raw';
-import moleskinImage from '../../../assets/moleskin__001.png';
+// Local artwork and the license are excluded from Git.
+const licenses = import.meta.glob<string>('../../../assets/Lizenz__001.md', { eager: true, query: '?raw', import: 'default' });
+const images = import.meta.glob<string>('../../../assets/moleskin__001.png', { eager: true, import: 'default' });
+const licenseMarkdown = Object.values(licenses)[0] ?? 'Die lokale Lizenzdatei ist nicht vorhanden.';
+const moleskinImage = Object.values(images)[0];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -90,7 +93,7 @@ const licenseBlocks = parseLicenseMarkdown(licenseMarkdown);
 export function HomePage() {
   return (
     <Stack spacing={2} sx={{ height: '100%', overflow: 'auto' }}>
-      <Box
+      {moleskinImage && <Box
         component="img"
         src={moleskinImage}
         alt="Notizbuch als Sinnbild für geordnete Adresssammlung"
@@ -103,7 +106,7 @@ export function HomePage() {
           border: '1px solid',
           borderColor: 'divider'
         }}
-      />
+      />}
 
       <Box>
         <Typography variant="h4">lopsta-rouwkaart</Typography>
@@ -150,6 +153,14 @@ export function HomePage() {
           <Typography>
             Die Suche hilft, Einträge über Namen, Firma, Ort, E-Mail oder Telefonnummer schneller zu finden. Nach dem
             Speichern wird die Liste aktualisiert und wieder nach Dateiname einsortiert.
+          </Typography>
+        </HelpTopic>
+
+        <HelpTopic title="Dashboard">
+          <Typography>
+            Klicken Sie auf eine Kennzahl, eine Prüfung oder eine Kategorie, um die passenden Adressen zu bearbeiten.
+            Hinweise zählen pro Adresse nur einmal zur Summe „Zu prüfen“. Mögliche Dubletten werden separat angezeigt.
+            Die Versandfilter lassen sich kombinieren. Die Vorschau übernimmt genau die gewählten Schalter.
           </Typography>
         </HelpTopic>
 

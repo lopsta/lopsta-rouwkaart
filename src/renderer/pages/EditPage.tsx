@@ -1,6 +1,8 @@
+import { useLocation, useNavigate } from 'react-router-dom';
+import { dashboardData } from '../../shared/dashboard';
 import { activeSwitches, categoriesFor } from '../../shared/payload';
 import { useAddressConfirmation } from '../components/useAddressConfirmation';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Icon } from '@iconify/react';
 import {
   Alert,
@@ -72,7 +74,19 @@ async function writeClipboardText(text: string) {
 export function EditPage() {
   const dispatch = useAppDispatch();
   const { draft, selectedFilePath, search, errors, settings } = useAppSelector((state) => state.addresses);
-  const addresses = useAppSelector(selectFilteredAddresses);
+  const list = useAppSelector(selectFilteredAddresses);
+  const all = useAppSelector(state => state.addresses.addresses);
+  const source = useAppSelector(state => state.addresses.source.sourcePath);
+  const { state } = useLocation();
+  const navigate = useNavigate();
+  const groupId = state?.source === source ? state.group : undefined;
+  const group = useMemo(() => groupId ? dashboardData(all, settings.payloadConfig).groups.get(groupId) : undefined,
+    [all, settings.payloadConfig, groupId]);
+  const addresses = useMemo(() => {
+    if (!group) return list;
+    const visible = new Set(list);
+    return group.files.filter(file => visible.has(file));
+  }, [group, list]);
   const dirty = useAppSelector(selectHasUnsavedChanges);
   const validationErrors = validateAddress(draft);
   const [invalidDraft, setInvalidDraft] = useState<string | null>(null);
@@ -127,7 +141,13 @@ export function EditPage() {
           {dirty && <Typography variant="caption">Ungespeichert</Typography>}
         </Stack>
         <Divider />
+        {group && (
+          <Alert severity="info" icon={false} closeText="Filter aufheben" onClose={() => navigate('/edit', { replace: true })}>
+            {group.label} · {addresses.length}
+          </Alert>
+        )}
         <List sx={{ flex: 1, overflow: 'auto', py: 0 }}>
+          {!addresses.length && <Typography sx={{ p: 2 }} color="text.secondary">Keine Treffer</Typography>}
           {addresses.map((item) => (
             <ListItemButton
               key={item.filePath}

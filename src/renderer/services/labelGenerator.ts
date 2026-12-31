@@ -66,33 +66,8 @@ body { margin: 0; padding: 0; }
   .zeile, .etikett { border: none; }
 }`;
 
-const escapeJson = (value: unknown) =>
-  JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
-
-export function buildLabelsHtml(records: AddressRecord[], css = defaultCss): string {
-  const labels = records.map((record) => ({
-    id: record.ID,
-    lines: addressToLabelLines(record),
-    wrapRecipient: record.NAME.ANREDE === 'ohne' || record.NAME.ANREDE === 'Eheleute'
-  }));
-
-  return `<!doctype html>
-<html lang="de">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>lopsta-rouwkaart Etiketten</title>
-  <style>${css}</style>
-</head>
-<body>
-  <main id="pages"></main>
-  <script type="application/json" id="address-data">${escapeJson(labels)}</script>
-  <script>
-(() => {
-  const dataElement = document.getElementById('address-data');
-  const pagesRoot = document.getElementById('pages');
-  const labels = JSON.parse(dataElement.textContent || '[]');
-
+// The exported document must also work offline, outside Electron.
+const layoutScript = `
   function px(value) {
     const n = Number.parseFloat(value || '0');
     return Number.isFinite(n) ? n : 0;
@@ -121,12 +96,54 @@ export function buildLabelsHtml(records: AddressRecord[], css = defaultCss): str
     const columnGap = px(rowStyle.columnGap || rowStyle.gap);
     const rowGap = px(rowStyle.marginBottom);
     page.remove();
+    if (labelRect.width + columnGap <= 0 || rowRect.height + rowGap <= 0 || usableWidth <= 0 || usableHeight <= 0) {
+      return { labelsPerRow: 1, rowsPerPage: 1 };
+    }
     return {
       labelsPerRow: Math.max(1, Math.floor((usableWidth + columnGap) / (labelRect.width + columnGap))),
       rowsPerPage: Math.max(1, Math.floor((usableHeight + rowGap) / (rowRect.height + rowGap)))
     };
   }
 
+`;
+
+export function layoutProbeHtml(css: string) {
+  return `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+    <style>${css.replace(/@import[^;]*;/gi, '').replace(/</g, '\\3c ')}</style><body><script>
+    ${layoutScript}
+    const layout = buildProbe();
+    parent.postMessage({ capacity: layout.labelsPerRow * layout.rowsPerPage }, '*');
+    </script>`;
+}
+
+const escapeJson = (value: unknown) =>
+  JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+
+export function buildLabelsHtml(records: AddressRecord[], css = defaultCss): string {
+  const labels = records.map((record) => ({
+    id: record.ID,
+    lines: addressToLabelLines(record),
+    wrapRecipient: record.NAME.ANREDE === 'ohne' || record.NAME.ANREDE === 'Eheleute'
+  }));
+
+  return `<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>lopsta-rouwkaart Etiketten</title>
+  <style>${css}</style>
+</head>
+<body>
+  <main id="pages"></main>
+  <script type="application/json" id="address-data">${escapeJson(labels)}</script>
+  <script>
+(() => {
+  const dataElement = document.getElementById('address-data');
+  const pagesRoot = document.getElementById('pages');
+  const labels = JSON.parse(dataElement.textContent || '[]');
+
+${layoutScript}
   function renderLabel(labelData) {
     const label = document.createElement('div');
     label.className = 'etikett';

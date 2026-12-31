@@ -120,22 +120,28 @@ export function validateAddress(record: AddressRecord): string[] {
 
 export type HintMode = 'always' | 'auto' | 'never';
 
-export function addressHints({ NAME, KONTAKT }: AddressRecord): string[] {
-  const hints: string[] = [];
-  function check(label: string, value: string, pattern: RegExp) {
+export type ReviewReason = 'street' | 'place' | 'number' | 'recipient' | 'format';
+
+export function addressIssues({ NAME, KONTAKT }: AddressRecord) {
+  const hints: { reason: ReviewReason; message: string }[] = [];
+  function check(reason: ReviewReason, label: string, value: string, pattern: RegExp) {
     const text = value.trim();
-    if (!text) hints.push(label + ' fehlt');
-    else if (!pattern.test(text)) hints.push(label + ' prüfen');
+    if (!text) hints.push({ reason, message: label + ' fehlt' });
+    else if (!pattern.test(text)) hints.push({ reason: 'format', message: label + ' prüfen' });
   }
 
-  if (!NAME.ANREDE.trim()) hints.push('Anrede fehlt');
-  else if (!SALUTATION_OPTIONS.some(option => option === NAME.ANREDE)) hints.push('Anrede prüfen');
-  if (NAME.ANREDE !== 'ohne') check('Vorname', NAME.VORNAME, /^(?=.*\p{L})[\p{L}\p{M} .’'–-]+$/u);
-  check('Straße', KONTAKT.STRASSE, /\p{L}/u);
-  check('Hausnummer', KONTAKT.HAUSNUMMER, /^\d[\d\p{L} ./–-]*$/u);
-  check('Postleitzahl', KONTAKT.POSTLEITZAHL, /^\d{5}$/);
-  check('Ort', KONTAKT.ORT, /\p{L}/u);
+  if (!NAME.ANREDE.trim()) hints.push({ reason: 'recipient', message: 'Anrede fehlt' });
+  else if (!SALUTATION_OPTIONS.some(option => option === NAME.ANREDE)) hints.push({ reason: 'format', message: 'Anrede prüfen' });
+  if (NAME.ANREDE !== 'ohne') check('recipient', 'Vorname', NAME.VORNAME, /^(?=.*\p{L})[\p{L}\p{M} .’'–-]+$/u);
+  check('street', 'Straße', KONTAKT.STRASSE, /\p{L}/u);
+  check('number', 'Hausnummer', KONTAKT.HAUSNUMMER, /^\d[\d\p{L} ./–-]*$/u);
+  check('place', 'Postleitzahl', KONTAKT.POSTLEITZAHL, /^\d{5}$/);
+  check('place', 'Ort', KONTAKT.ORT, /\p{L}/u);
   return hints;
+}
+
+export function addressHints(record: AddressRecord): string[] {
+  return addressIssues(record).map(issue => issue.message);
 }
 
 function cleanLine(value: string): string {

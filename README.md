@@ -135,16 +135,14 @@ Die Home-Seite dient als Einstieg und Benutzerhilfe. Sie erklärt Zweck, lokale 
 
 ### Dashboard
 
-Das Dashboard zeigt eine kompakte Übersicht über den aktiven Bestand:
+Die Kennzahlen öffnen alle, vollständige oder zu prüfende Adressen. „Vollständig“ bedeutet, dass die Formularprüfung keine Hinweise liefert. Eine postalische Zustellbarkeit wird damit nicht bestätigt. Mehrere Hinweise derselben Adresse zählen in der Gesamtzahl nur einmal.
 
-- Anzahl gültiger Adressen,
-- Anzahl fehlerhafter Dateien,
-- Anzahl der Adressen je aktivem Schalter,
-- Verteilung nach Kategorien,
-- Pfad des aktiven Bestands,
-- Liste der erkannten Datenfehler.
-
-Das Dashboard verändert keine Daten. Es dient der Kontrolle, ob der richtige Bestand geladen ist und ob fehlerhafte Dateien vorhanden sind.
+- Über die Prüfliste lassen sich fehlende oder auffällige Felder gezielt bearbeiten. Der Filter wird nach dem Speichern aktualisiert und lässt sich mit dem Kreuz über der Liste entfernen.
+- Mögliche Dubletten haben übereinstimmende Namen, Firma, Straße, Hausnummer, PLZ und Ort. Die Zahl zählt betroffene Dateien. Die App löscht oder vereinigt keine Einträge automatisch.
+- Fehlerhafte Dateien werden separat mit Dateinamen und Fehlergrund angezeigt.
+- Die Etikettenvorschau übernimmt die ausgewählten Schalter gemeinsam. Auch unvollständige Adressen bleiben in der Auswahl. Die Bogenanzahl wird anhand des Etikettenlayouts geschätzt.
+- Die Kategorien öffnen die passenden Adressen. „Zuletzt bearbeitet“ zeigt die fünf neuesten Dateien nach Änderungszeit, einschließlich externer Änderungen.
+- Der vollständige Pfad steht im Tooltip des Bestandsnamens. Der Pfeil daneben lädt den Bestand neu.
 
 ### Bearbeiten
 

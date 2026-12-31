@@ -1,0 +1,71 @@
+.dashboard {
+  height: calc(100% + 32px);
+  margin: -16px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 54px 110px minmax(248px, 1fr) minmax(240px, 1.04fr);
+  gap: 16px;
+  background: #f4f4f4;
+  color: #242424;
+  overflow: auto;
+  font-variant-numeric: tabular-nums;
+}
+.dashboard header, .dashboard .metrics { grid-column: 1 / -1; }
+.dashboard header, .dashboard .legend, .dashboard .metrics button {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.dashboard header > div { min-width: 0; }
+.dashboard h1 { font-size: 25px; line-height: 28px; margin: 0; }
+.dashboard .source, .dashboard .count { display: flex; align-items: center; gap: 7px; }
+.dashboard .source { color: #555; font-size: 14px; }
+.dashboard .source span, .dashboard .row span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dashboard .MuiButton-root { font-size: 15px; font-weight: 600; min-height: 40px; }
+.dashboard header .MuiButton-root { min-width: 169px; }
+.dashboard .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.dashboard button:not(.MuiButtonBase-root) {
+  font: inherit; background: transparent; color: inherit; border: 0; text-align: left; cursor: pointer;
+}
+.dashboard button:not(.MuiButtonBase-root):disabled { cursor: default; }
+.dashboard .metrics button:not(.MuiButtonBase-root) {
+  background: #f7f7f7; border: 1px solid #ccc; padding: 0 22px 0 18px; border-radius: 6px; color: #555;
+}
+.dashboard .metrics strong { display: block; color: #242424; font-size: 41px; line-height: 1.2; margin-top: 6px; }
+.dashboard .metric-icon, .dashboard .recent span:first-child { display: grid; place-items: center; border-radius: 50%; width: 52px; height: 52px; }
+.dashboard .metric-0 { background: #f8e6e7; color: #ba020e; }
+.dashboard .metric-1 { background: #e4f0e8; color: #387551; }
+.dashboard .metric-2 { background: #fbedd8; color: #a45b08; }
+.dashboard section { display: flex; flex-direction: column; min-height: 0; }
+.dashboard h2 { margin: 0; padding: 0 18px; font-size: 19px; line-height: 51px; border-bottom: 1px solid #ddd; }
+.dashboard .rows, .dashboard .shipping { display: flex; flex-direction: column; flex: 1; overflow: auto; }
+.dashboard .row:not(.MuiButtonBase-root) {
+  display: flex; align-items: center; gap: 14px; padding: 0 18px; min-height: 34px; font-size: 14px; flex: 1;
+}
+.dashboard .checks .row { font-size: 15px; min-height: 39px; }
+.dashboard .checks .row + .row { border-top: 1px solid #ddd; }
+.dashboard .checks b { margin-left: auto; }
+.dashboard .checks .row::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #a45b08; }
+.dashboard .checks .row:disabled::before { background: #aaa; }
+.dashboard .checks .row::after { content: '›'; color: #777; font-size: 22px; }
+.dashboard .shipping { padding: 14px 18px; gap: 8px; justify-content: space-between; }
+.dashboard .switches { display: flex; gap: 8px; flex-wrap: wrap; min-height: 34px; overflow: auto; }
+.dashboard .switches button:not(.MuiButtonBase-root) {
+  flex: auto; padding: 5px 9px; font-size: 14px; border: 1px solid #ddd; border-radius: 5px;
+  background: white; text-align: center; font-weight: 600; overflow-wrap: anywhere;
+}
+.dashboard button:not(.MuiButtonBase-root):enabled:hover { background: #f5e9e9; }
+.dashboard button:not(.MuiButtonBase-root):focus-visible { outline: 2px solid #ba020e; outline-offset: -2px; }
+.dashboard .switches button[aria-pressed=true]:not(.MuiButtonBase-root) { background: #ba020e; color: white; border-color: #ba020e; }
+.dashboard .count strong { font-size: 34px; line-height: 1.1; }
+.dashboard small { margin-left: auto; color: #555; }
+.dashboard .measure { position: fixed; left: -2000px; width: 900px; height: 100px; visibility: hidden; }
+.dashboard .track { height: 9px; min-height: 9px; background: #e3e3e3; border-radius: 5px; }
+.dashboard .track > * { display: block; height: 100%; background: #ba020e; border-radius: inherit; }
+.dashboard .legend { color: #387551; font-size: 14px; }
+.dashboard .legend b + b { color: #a45b08; }
+.dashboard .categories .row { display: grid; grid-template-columns: 35% 1fr 32px; }
+.dashboard .categories b { text-align: right; }
+.dashboard .recent span:first-child { width: 31px; height: 31px; background: #e7e7e7; font-size: 12px; font-weight: 600; color: #555; flex-shrink: 0; }
+.dashboard .recent .row { min-height: 40px; max-height: 68px; }
+.dashboard time { margin-left: auto; color: #555; }
+.dashboard .recent p { margin: 18px; color: #555; }
