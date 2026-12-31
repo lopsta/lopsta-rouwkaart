@@ -5,6 +5,7 @@ import type { AddressFile, AddressRecord } from '../shared/address';
 type LopstaSettings = {
   addressDirectory: string;
   labelCssPath: string;
+  printStyles?: import('./services/printFormats').PrintStyle[];
   payloadConfig?: import('../shared/payload').PayloadConfig;
   hintMode?: import('../shared/address').HintMode;
 };
@@ -26,7 +27,7 @@ type DeleteAddressData = {
   ok: true;
 };
 
-type SaveHtmlFileData = {
+type SaveExportData = {
   ok: true;
   filePath: string;
 };
@@ -81,7 +82,8 @@ declare global {
       }) => Promise<IpcResult<SaveAddressData>>;
       deleteAddress: (filePath: string) => Promise<IpcResult<DeleteAddressData>>;
       readFileText: (filePath: string) => Promise<IpcResult<string>>;
-      saveHtmlFile: (payload: { html: string; defaultFileName: string }) => Promise<IpcResult<SaveHtmlFileData>>;
+      saveCsvFile: (payload: { csv: string; defaultFileName: string }) => Promise<IpcResult<SaveExportData>>;
+      saveHtmlFile: (payload: { html: string; defaultFileName: string }) => Promise<IpcResult<SaveExportData>>;
       printHtml: (html: string) => Promise<IpcResult<PrintHtmlData>>;
       generateLabelCss: () => Promise<IpcResult<GenerateLabelCssData>>;
       closeApp: () => Promise<IpcResult<null>>;

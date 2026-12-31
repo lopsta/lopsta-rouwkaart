@@ -12,6 +12,7 @@ import { getLopstaApi } from '../services/lopstaApi';
 export type Settings = {
   addressDirectory: string;
   labelCssPath: string;
+  printStyles?: import('../services/printFormats').PrintStyle[];
   payloadConfig?: import('../../shared/payload').PayloadConfig;
   hintMode?: import('../../shared/address').HintMode;
 };

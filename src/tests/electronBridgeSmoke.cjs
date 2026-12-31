@@ -16,6 +16,7 @@ const REQUIRED_METHODS = [
   'deleteAddress',
   'readFileText',
   'saveHtmlFile',
+  'saveCsvFile',
   'printHtml',
   'generateLabelCss',
   'closeApp'

@@ -51,7 +51,7 @@ export function LopstaMenu() {
         <IconOnlyButton label="Home" icon={icons.home} active={location.pathname === '/'} onClick={() => go('/')} />
         <IconOnlyButton label="Dashboard" icon={icons.dashboard} active={location.pathname === '/dashboard'} onClick={() => go('/dashboard')} />
         <IconOnlyButton label="Bearbeiten" icon={icons.users} active={location.pathname === '/edit'} onClick={() => go('/edit')} />
-        <IconOnlyButton label="Etiketten" icon={icons.labels} active={location.pathname === '/labels'} onClick={() => go('/labels')} />
+        <IconOnlyButton label="Drucken" icon={icons.labels} active={location.pathname === '/labels'} onClick={() => go('/labels')} />
         <IconOnlyButton label="Ordner oeffnen" icon={icons.folder} onClick={openDir} />
         <IconOnlyButton label="Datei oeffnen" icon={icons.file} onClick={openSingleFile} />
         <IconOnlyButton label="Neue Adresse" icon={icons.plus} onClick={newAddress} />

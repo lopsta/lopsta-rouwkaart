@@ -139,7 +139,7 @@ ipcMain.handle('dialog:choose-address-file', async () => {
 ipcMain.handle('dialog:choose-label-css', async () => {
   try {
     const result = await dialog.showOpenDialog(mainWindow, {
-      title: 'Etiketten-CSS waehlen',
+      title: 'Druckvorlage auswählen',
       properties: ['openFile'],
       filters: [{ name: 'CSS', extensions: ['css'] }]
     });
@@ -214,25 +214,28 @@ ipcMain.handle('file:read-text', (_event, filePath) => {
   }
 });
 
-ipcMain.handle('labels:save-html', async (_event, payload) => {
-  try {
-    const defaultPath = path.join(app.getPath('documents'), payload.defaultFileName || 'lopsta-rouwkaart-etiketten.html');
-    const result = await dialog.showSaveDialog(mainWindow, {
-      title: 'Etiketten-HTML speichern',
-      defaultPath,
-      filters: [{ name: 'HTML', extensions: ['html'] }]
-    });
-    if (result.canceled || !result.filePath) return cancel('Etiketten-HTML speichern abgebrochen.');
-    fs.writeFileSync(result.filePath, payload.html, 'utf8');
-    return ok({ ok: true, filePath: result.filePath });
-  } catch (error) {
-    return failFromException(error, {
-      code: APP_ERROR_CODES.LABEL_HTML_SAVE_FAILED,
-      message: 'HTML konnte nicht gespeichert werden.',
-      severity: APP_ERROR_SEVERITIES.ERROR
-    });
-  }
-});
+for (const format of ['html', 'csv']) {
+  ipcMain.handle(`labels:save-${format}`, async (_event, payload) => {
+    const label = format.toUpperCase();
+    try {
+      const fileName = path.basename(payload.defaultFileName || `lopsta-rouwkaart.${format}`);
+      const result = await dialog.showSaveDialog(mainWindow, {
+        title: `${label} speichern`,
+        defaultPath: path.join(app.getPath('documents'), fileName),
+        filters: [{ name: label, extensions: [format] }]
+      });
+      if (result.canceled || !result.filePath) return cancel('Speichern abgebrochen.');
+      fs.writeFileSync(result.filePath, payload[format], 'utf8');
+      return ok({ ok: true, filePath: result.filePath });
+    } catch (error) {
+      return failFromException(error, {
+        code: format === 'csv' ? APP_ERROR_CODES.CSV_SAVE_FAILED : APP_ERROR_CODES.LABEL_HTML_SAVE_FAILED,
+        message: `${label} konnte nicht gespeichert werden.`,
+        severity: APP_ERROR_SEVERITIES.ERROR
+      });
+    }
+  });
+}
 
 ipcMain.handle('labels:print-html', async (_event, html) => {
   try {

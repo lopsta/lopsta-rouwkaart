@@ -34,6 +34,7 @@ function stubLopsta(overrides: Record<string, unknown>) {
       deleteAddress: vi.fn(async () => ok({ ok: true })),
       readFileText: vi.fn(async () => ok('')),
       saveHtmlFile: vi.fn(async () => ok({ ok: true, filePath: '' })),
+      saveCsvFile: vi.fn(async () => ok({ ok: true, filePath: '' })),
       printHtml: vi.fn(async () => ok({ ok: true, message: '' })),
       generateLabelCss: vi.fn(async () => ok({ ok: true, filePath: '', settings: { addressDirectory: '', labelCssPath: '' } })),
       closeApp: vi.fn(async () => ok(null)),

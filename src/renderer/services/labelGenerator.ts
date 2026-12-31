@@ -1,7 +1,7 @@
 import { AddressRecord, addressToLabelLines } from '../../shared/address';
 import { getLopstaApi } from './lopstaApi';
 
-const defaultCss = `@import url('https://fonts.googleapis.com/css2?family=The+Girl+Next+Door&display=swap');
+export const defaultCss = `@import url('https://fonts.googleapis.com/css2?family=The+Girl+Next+Door&display=swap');
 
 :root {
   --page-width: 210mm;
@@ -132,7 +132,7 @@ export function buildLabelsHtml(records: AddressRecord[], css = defaultCss): str
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>lopsta-rouwkaart Etiketten</title>
-  <style>${css}</style>
+  <style>${css.replaceAll('<', '\\3c ')}</style>
 </head>
 <body>
   <main id="pages"></main>

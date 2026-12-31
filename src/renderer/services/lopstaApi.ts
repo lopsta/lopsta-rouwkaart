@@ -10,6 +10,7 @@ const REQUIRED_LOPSTA_API_METHODS = [
   'deleteAddress',
   'readFileText',
   'saveHtmlFile',
+  'saveCsvFile',
   'printHtml',
   'generateLabelCss',
   'closeApp'

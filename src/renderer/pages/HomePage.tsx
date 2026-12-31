@@ -230,19 +230,21 @@ export function HomePage() {
           </Typography>
         </HelpTopic>
 
-        <HelpTopic title="Etiketten vorbereiten, prüfen und ausgeben">
+        <HelpTopic title="Drucken und exportieren">
           <Typography>
-            Auf der Seite „Etiketten“ werden gültige Adressen für die Ausgabe zusammengestellt. Ohne Filter werden alle
-            gültigen Adressen verwendet. Filter nach Kategorie und eigenen Schaltern können kombiniert
-            werden.
+            Wählen Sie unter „Drucken“ eine Etikettenvorlage oder die A4-Adressliste. Kategorie und Schalter
+            gelten für Vorschau, Druck, HTML und CSV. Mehrere gesetzte Schalter müssen gemeinsam zutreffen.
           </Typography>
           <Typography>
-            Die Vorschau zeigt die erzeugte Etikettenausgabe vor dem Druck. Druck und HTML-Export verwenden dieselbe
-            Ausgabe, damit Vorschau, gespeicherte Datei und Ausdruck fachlich übereinstimmen.
+            Über „CSS hinzufügen“ können Sie eigene Vorlagen benennen und als Liste oder Etiketten einordnen.
+            Die App merkt sich die Dateipfade. „Vorlage entfernen“ lässt die Datei auf dem Rechner bestehen.
+            Die Vorgabe für das Dashboard ändern Sie unter Einstellungen.
           </Typography>
           <Typography>
-            Der HTML-Export erzeugt eine eigenständig öffnende Datei. Sie kann außerhalb der App erneut geöffnet und
-            gedruckt werden.
+            HTML enthält die gewählte Druckansicht. Die Liste zeigt auch Telefonnummern und E-Mail-Adressen.
+            CSV enthält die einzelnen Adressfelder, Kontaktangaben, Kategorie und aktive Schalter ohne interne Notizen.
+            Importieren Sie CSV in Excel über „Daten → Aus Text/CSV“ mit UTF-8 und Semikolon. Wählen Sie für PLZ,
+            Hausnummer und Telefonnummern den Datentyp Text, damit führende Nullen erhalten bleiben.
           </Typography>
         </HelpTopic>
       </Section>

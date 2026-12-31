@@ -26,6 +26,7 @@ contextBridge.exposeInMainWorld('lopsta', {
   deleteAddress: (filePath) => invokeResult('addresses:delete', filePath),
   readFileText: (filePath) => invokeResult('file:read-text', filePath),
   saveHtmlFile: (payload) => invokeResult('labels:save-html', payload),
+  saveCsvFile: (payload) => invokeResult('labels:save-csv', payload),
   printHtml: (html) => invokeResult('labels:print-html', html),
   generateLabelCss: () => invokeResult('labels:generate-css'),
   closeApp: () => invokeResult('app:close')

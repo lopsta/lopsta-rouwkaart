@@ -120,7 +120,7 @@ Links befindet sich das schmale Lopsta-Menü. Es enthält Symbolbuttons für Nav
 | Home | Öffnet die Start- und Hilfeseite. |
 | Dashboard | Zeigt statistische Kennzahlen zum aktiven Adressbestand. |
 | Bearbeiten | Öffnet die Adressliste und das Bearbeitungsformular. |
-| Etiketten | Öffnet Filter, Vorschau, Druck und HTML-Export. |
+| Drucken | Öffnet Filter, Vorlagen, Druck sowie HTML- und CSV-Export. |
 | Ordner öffnen | Lädt einen anderen Ordner als aktiven Adressbestand. |
 | Datei öffnen | Lädt eine einzelne JSON-Datei als aktiven Bestand. |
 | Neue Adresse | Wechselt zur Bearbeitungsseite und legt einen neuen Entwurf an. |
@@ -318,7 +318,7 @@ Dateinamen werden automatisch normalisiert:
 
 ### Etikettenseite
 
-Die Seite `Etiketten` erzeugt aus den geladenen gültigen Adressen eine HTML-basierte Druckausgabe.
+Die Seite `Drucken` erzeugt aus den geladenen gültigen Adressen eine HTML-basierte Druckausgabe.
 
 Ohne Filter werden alle gültigen Adressen ausgegeben. Die Auswahl kann eingeschränkt werden nach:
 
@@ -326,6 +326,22 @@ Ohne Filter werden alle gültigen Adressen ausgegeben. Die Auswahl kann eingesch
 - aktiven Schaltern (standardmäßig `INFO`, `BEERDIGUNG` und `TRAUERFEIER`).
 
 Die Filter sind kombinierbar. Dadurch lassen sich zum Beispiel nur Familienadressen mit Markierung `TRAUERFEIER` ausgeben.
+
+### Druckvorlagen
+
+Auf der Seite **Drucken** stehen die bisherigen Etiketten (50 × 30 mm), größere Etiketten (90 × 34 mm) und eine A4-Adressliste zur Auswahl. Eine in den Einstellungen hinterlegte Etiketten-CSS bleibt die Vorgabe beim Öffnen und für die Bogenberechnung im Dashboard. Die Filter bleiben beim Wechsel der Druckvorlage erhalten.
+
+**CSS hinzufügen** öffnet eine lokale Datei. Vergeben Sie einen Namen und wählen Sie den Typ. Die App speichert die Verknüpfungen in den Einstellungen. **Vorlage entfernen** löscht nur die Verknüpfung. Bei nicht lesbaren Vorlagen wählen Sie eine andere Vorlage oder verknüpfen die verschobene Datei neu.
+
+- Etiketten verwenden eine vollständige CSS-Datei mit den Klassen `.blatt`, `.zeile`, `.etikett` und `.feld`. In den Einstellungen lässt sich eine Vorlage erzeugen.
+- Für Listen ergänzt das eigene CSS die Grundgestaltung von `.adressliste` mit einer Tabelle. Die Spalten heißen `.empfaenger`, `.anschrift`, `.kontakt` und `.kategorie`. Zum Beispiel blendet `.kontakt { display: none; }` die Kontaktspalte im Ausdruck aus. Ausgeblendete Spalten bleiben im HTML-Quelltext enthalten.
+- Verwenden Sie nur vertrauenswürdige CSS-Dateien. Externe Ressourcen wie Webfonts benötigen gegebenenfalls Internetzugang.
+
+### CSV für Excel und Word
+
+**CSV speichern** exportiert alle gefilterten Adressen unabhängig vom Layout als UTF-8 mit BOM, Semikolon und einer Kopfzeile. Enthalten sind Name und Anschrift in Einzelfeldern, Firma, Kontaktdaten, Kategoriename und aktive Schalter mit Ja/Nein. Interne Notizen und IDs bleiben lokal. Bei „ohne“ bleibt die Anredespalte leer. Potenzielle Tabellenformeln erhalten ein führendes Apostroph.
+
+In Excel über **Daten → Aus Text/CSV** importieren und vor dem Laden PLZ, Hausnummer sowie Telefonnummern ausdrücklich als Text festlegen. So bleiben führende Nullen erhalten. Für einen Word-Serienbrief kann die importierte Excel-Arbeitsmappe als Empfängerliste verwendet werden.
 
 ### Vorschau
 
