@@ -1,3 +1,4 @@
+import { activeSwitches, categoriesFor } from '../../shared/payload';
 import { useAddressConfirmation } from '../components/useAddressConfirmation';
 import { useState } from 'react';
 import { Icon } from '@iconify/react';
@@ -36,7 +37,7 @@ import {
   setSearch,
   updateDraftValue
 } from '../features/addressesSlice';
-import { AddressFile, addressToClipboardText, CATEGORY_OPTIONS, SALUTATION_OPTIONS, addressHints, validateAddress } from '../../shared/address';
+import { AddressFile, addressToClipboardText, SALUTATION_OPTIONS, addressHints, validateAddress } from '../../shared/address';
 import { icons } from '../icons/iconifyIcons';
 
 function ToolButton({ label, icon, onClick, disabled = false }: { label: string; icon: typeof icons.save; onClick: () => void; disabled?: boolean }) {
@@ -253,8 +254,8 @@ export function EditPage() {
               <TextField label="E-Mail" value={draft.KONTAKT.EMAIL} onChange={(e) => update(['KONTAKT', 'EMAIL'], e.target.value)} fullWidth />
             </Stack>
 
-            <Typography variant="h6">Payload</Typography>
-            <Stack direction="row" spacing={3} sx={{ alignItems: 'center' }}>
+            <Typography variant="h6">Kategorie und Markierungen</Typography>
+            <Stack direction="row" useFlexGap spacing={2} sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
               <FormControl sx={{ minWidth: 260 }}>
                 <InputLabel>Kategorie</InputLabel>
                 <Select
@@ -262,16 +263,19 @@ export function EditPage() {
                   value={draft.PAYLOAD.KATEGORIE}
                   onChange={(e) => update(['PAYLOAD', 'KATEGORIE'], Number(e.target.value))}
                 >
-                  {CATEGORY_OPTIONS.map((option) => (
+                  {categoriesFor(settings.payloadConfig, [draft.PAYLOAD.KATEGORIE]).map((option) => (
                     <MenuItem key={option.value} value={option.value}>
                       {option.label}
                     </MenuItem>
                   ))}
                 </Select>
               </FormControl>
-              <FormControlLabel control={<Switch checked={draft.PAYLOAD.INFO} onChange={(e) => update(['PAYLOAD', 'INFO'], e.target.checked)} />} label="Info" />
-              <FormControlLabel control={<Switch checked={draft.PAYLOAD.BEERDIGUNG} onChange={(e) => update(['PAYLOAD', 'BEERDIGUNG'], e.target.checked)} />} label="Beerdigung" />
-              <FormControlLabel control={<Switch checked={draft.PAYLOAD.TRAUERFEIER} onChange={(e) => update(['PAYLOAD', 'TRAUERFEIER'], e.target.checked)} />} label="Trauerfeier" />
+              {activeSwitches(settings.payloadConfig).map(({ value, label }) => (
+                <FormControlLabel key={value} label={label} control={
+                  <Switch checked={draft.PAYLOAD[value] === true}
+                    onChange={(e) => update(['PAYLOAD', value], e.target.checked)} />
+                } />
+              ))}
             </Stack>
 
             <Typography variant="h6">Notiz</Typography>

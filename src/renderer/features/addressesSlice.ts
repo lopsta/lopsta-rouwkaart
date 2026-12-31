@@ -12,6 +12,7 @@ import { getLopstaApi } from '../services/lopstaApi';
 export type Settings = {
   addressDirectory: string;
   labelCssPath: string;
+  payloadConfig?: import('../../shared/payload').PayloadConfig;
   hintMode?: import('../../shared/address').HintMode;
 };
 
@@ -109,7 +110,7 @@ const findDirectoryLoadError = (data: LoadedAddressData) => {
 const selectAddress = (state: AddressesState, address?: AddressFile) => {
   if (!address) {
     state.selectedFilePath = '';
-    state.draft = emptyAddress();
+    state.draft = emptyAddress(state.settings.payloadConfig);
     state.originalDraftJson = JSON.stringify(state.draft);
     return;
   }
@@ -315,11 +316,11 @@ const addressesSlice = createSlice({
       selectAddress(state, action.payload);
     },
     createAddress(state) {
-      const draft = emptyAddress();
+      const draft = emptyAddress(state.settings.payloadConfig);
       draft.ID = generateUID();
       state.selectedFilePath = '';
       state.draft = draft;
-      state.originalDraftJson = JSON.stringify(emptyAddress());
+      state.originalDraftJson = JSON.stringify(draft);
       clearCurrentError(state);
       state.message = 'Neuer Datensatz.';
     },
@@ -417,7 +418,9 @@ const addressesSlice = createSlice({
         setCurrentError(state, rejectedError(action.payload, 'Loeschen fehlgeschlagen.'));
       })
       .addCase(updateSettings.fulfilled, (state, action) => {
+        const pristine = !state.selectedFilePath && JSON.stringify(state.draft) === state.originalDraftJson;
         state.settings = action.payload;
+        if (pristine && action.meta.arg.payloadConfig) selectAddress(state);
         clearCurrentError(state);
       })
       .addCase(updateSettings.rejected, (state, action) => {

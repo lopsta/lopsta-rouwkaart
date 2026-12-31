@@ -1,3 +1,5 @@
+import { newPayload, type Payload, type PayloadConfig } from './payload';
+
 export const UID_CHARS = 'lopsta0123456789';
 export const SEGMENT_LENGTHS = [8, 4, 4, 4, 12];
 export const SALUTATION_OPTIONS = ['Herr', 'Frau', 'Familie', 'Eheleute', 'Firma', 'ohne'] as const;
@@ -21,12 +23,7 @@ export type AddressRecord = {
     MOBILE: string;
     EMAIL: string;
   };
-  PAYLOAD: {
-    KATEGORIE: number;
-    INFO: boolean;
-    BEERDIGUNG: boolean;
-    TRAUERFEIER: boolean;
-  };
+  PAYLOAD: Payload;
   NOTIZ: string;
 };
 
@@ -49,7 +46,7 @@ export type AddressSource = {
   sourcePath: string;
 };
 
-export const emptyAddress = (): AddressRecord => ({
+export const emptyAddress = (config?: PayloadConfig): AddressRecord => ({
   ID: '',
   NAME: {
     ANREDE: '',
@@ -68,12 +65,7 @@ export const emptyAddress = (): AddressRecord => ({
     MOBILE: '',
     EMAIL: ''
   },
-  PAYLOAD: {
-    KATEGORIE: 0,
-    INFO: true,
-    BEERDIGUNG: false,
-    TRAUERFEIER: false
-  },
+  PAYLOAD: newPayload(config),
   NOTIZ: ''
 });
 
@@ -178,12 +170,3 @@ export function addressToClipboardText(record: AddressRecord): string {
 
   return [company, companyExtra, person, street, city].filter(Boolean).join('\n');
 }
-
-export const CATEGORY_OPTIONS = [
-  { value: 0, label: '0 Nicht zugeordnet' },
-  { value: 1, label: '1 Familie' },
-  { value: 2, label: '2 Freund:in' },
-  { value: 3, label: '3 Bekannte:r' },
-  { value: 4, label: '4 Beruflicher Kontakt' },
-  { value: 5, label: '5 Sonstige:r' }
-];

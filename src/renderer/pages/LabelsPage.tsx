@@ -1,3 +1,4 @@
+import { activeSwitches, categoriesFor, matchesPayload } from '../../shared/payload';
 import { Icon } from '@iconify/react';
 import {
   Box,
@@ -14,32 +15,22 @@ import {
 } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
-import { CATEGORY_OPTIONS } from '../../shared/address';
 import { buildLabelsHtml, loadLabelCss } from '../services/labelGenerator';
 import { icons } from '../icons/iconifyIcons';
 import { setMessage } from '../features/addressesSlice';
 import { getLopstaApi } from '../services/lopstaApi';
 
-type BoolFilters = {
-  info: boolean;
-  beerdigung: boolean;
-  trauerfeier: boolean;
-};
-
 export function LabelsPage() {
   const dispatch = useAppDispatch();
   const { addresses, settings } = useAppSelector((state) => state.addresses);
   const [category, setCategory] = useState('');
-  const [filters, setFilters] = useState<BoolFilters>({ info: false, beerdigung: false, trauerfeier: false });
+  const [filters, setFilters] = useState<string[]>([]);
   const [html, setHtml] = useState('');
 
   const selectedRecords = useMemo(() => {
     return addresses
       .map((item) => item.record)
-      .filter((record) => category === '' || record.PAYLOAD.KATEGORIE === Number(category))
-      .filter((record) => !filters.info || record.PAYLOAD.INFO)
-      .filter((record) => !filters.beerdigung || record.PAYLOAD.BEERDIGUNG)
-      .filter((record) => !filters.trauerfeier || record.PAYLOAD.TRAUERFEIER);
+      .filter(record => matchesPayload(record.PAYLOAD, category, filters));
   }, [addresses, category, filters]);
 
   useEffect(() => {
@@ -75,8 +66,8 @@ export function LabelsPage() {
 
   return (
     <Box sx={{ height: '100%', display: 'grid', gridTemplateRows: 'auto 1fr', gap: 2 }}>
-      <Paper variant="outlined" sx={{ p: 2 }}>
-        <Stack direction="row" spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+      <Paper variant="outlined" sx={{ p: 2, maxHeight: '40vh', overflow: 'auto' }}>
+        <Stack direction="row" useFlexGap spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
           <Typography variant="h5" sx={{ mr: 1 }}>
             Etiketten
           </Typography>
@@ -88,25 +79,19 @@ export function LabelsPage() {
               onChange={(event) => setCategory(String(event.target.value))}
             >
               <MenuItem value="">Alle Kategorien</MenuItem>
-              {CATEGORY_OPTIONS.map((option) => (
+              {categoriesFor(settings.payloadConfig, addresses.map(a => a.record.PAYLOAD.KATEGORIE)).map((option) => (
                 <MenuItem key={option.value} value={String(option.value)}>
                   {option.label}
                 </MenuItem>
               ))}
             </Select>
           </FormControl>
-          <FormControlLabel
-            control={<Checkbox checked={filters.info} onChange={(e) => setFilters((f) => ({ ...f, info: e.target.checked }))} />}
-            label="Info"
-          />
-          <FormControlLabel
-            control={<Checkbox checked={filters.beerdigung} onChange={(e) => setFilters((f) => ({ ...f, beerdigung: e.target.checked }))} />}
-            label="Beerdigung"
-          />
-          <FormControlLabel
-            control={<Checkbox checked={filters.trauerfeier} onChange={(e) => setFilters((f) => ({ ...f, trauerfeier: e.target.checked }))} />}
-            label="Trauerfeier"
-          />
+          {activeSwitches(settings.payloadConfig).map(({ value, label }) => (
+            <FormControlLabel key={value} label={label} control={
+              <Checkbox checked={filters.includes(value)}
+                onChange={(_, checked) => setFilters(prev => checked ? [...prev, value] : prev.filter(key => key !== value))} />
+            } />
+          ))}
           <Box sx={{ flex: 1 }} />
           <Typography variant="body2">{selectedRecords.length} Adresse(n)</Typography>
           <Button

@@ -80,7 +80,9 @@ Mit „ohne“ kann die vollständige Empfängerangabe im Feld „Nachname“ st
 
 ### Kategorien und Markierungen
 
-Das Feld `PAYLOAD.KATEGORIE` ordnet Adressen fachlich ein:
+Unter **Einstellungen → Kategorien und Schalter → Auswahl bearbeiten** lassen sich Namen ändern, Einträge hinzufügen und ausblenden. Mit **Speichern** gelten die Änderungen für alle Adressordner. Die erste Kategorie bleibt als Vorgabe aktiv. Alle Schalter lassen sich ausblenden.
+
+Pro Adresse wird eine Kategorie gewählt. Die Standardwerte für `PAYLOAD.KATEGORIE` sind
 
 | Wert | Bedeutung |
 | ---: | --- |
@@ -91,13 +93,15 @@ Das Feld `PAYLOAD.KATEGORIE` ordnet Adressen fachlich ein:
 | `4` | Beruflicher Kontakt |
 | `5` | Sonstige:r |
 
-Zusätzlich gibt es drei boolische Markierungen:
+Standardmäßig gibt es drei boolesche Markierungen.
 
 - `INFO`,
 - `BEERDIGUNG`,
 - `TRAUERFEIER`.
 
-Diese Markierungen dienen der späteren Zusammenstellung von Etiketten.
+Neue Adressen starten mit aktivem Info-Schalter, sofern dieser eingeblendet ist. Neue eigene Schalter sind ausgeschaltet. Bei der Etikettenauswahl müssen alle ausgewählten Schalter zutreffen.
+
+Die JSON-Prüfung akzeptiert nichtnegative ganzzahlige Kategorie-IDs und beliebig viele benannte Schalter mit `true` oder `false`. Neue Schalter erhalten einen stabilen Schlüssel mit Präfix `FLAG_`. Ein fehlender Schalter zählt als aus. Beim Umbenennen oder Ausblenden bleiben die gespeicherten Zuordnungen erhalten. Inaktive Kategorien bleiben bei bereits zugeordneten Adressen sichtbar. Die Bezeichnungen liegen in den lokalen Einstellungen. Bei einem Rechnerwechsel deshalb auch die Einstellungen sichern.
 
 ## Bedienung für Benutzerinnen und Benutzer
 
@@ -135,9 +139,7 @@ Das Dashboard zeigt eine kompakte Übersicht über den aktiven Bestand:
 
 - Anzahl gültiger Adressen,
 - Anzahl fehlerhafter Dateien,
-- Anzahl Adressen mit `INFO`,
-- Anzahl Adressen mit `BEERDIGUNG`,
-- Anzahl Adressen mit `TRAUERFEIER`,
+- Anzahl der Adressen je aktivem Schalter,
 - Verteilung nach Kategorien,
 - Pfad des aktiven Bestands,
 - Liste der erkannten Datenfehler.
@@ -323,9 +325,7 @@ Die Seite `Etiketten` erzeugt aus den geladenen gültigen Adressen eine HTML-bas
 Ohne Filter werden alle gültigen Adressen ausgegeben. Die Auswahl kann eingeschränkt werden nach:
 
 - Kategorie,
-- `INFO`,
-- `BEERDIGUNG`,
-- `TRAUERFEIER`.
+- aktiven Schaltern (standardmäßig `INFO`, `BEERDIGUNG` und `TRAUERFEIER`).
 
 Die Filter sind kombinierbar. Dadurch lassen sich zum Beispiel nur Familienadressen mit Markierung `TRAUERFEIER` ausgeben.
 

@@ -124,3 +124,24 @@ describe('address store saving and deleting', () => {
     });
   });
 });
+
+describe('payload validation', () => {
+  it('round-trips custom switches without requiring the original switches', () => {
+    const record = createRecord();
+    record.PAYLOAD = { KATEGORIE: 14, FLAG_extra: true, Einladung: false };
+    expect(saveAddress({ record, targetDirectory: tempDir }).ok).toBe(true);
+    expect(loadDirectory(tempDir).addresses[0].record.PAYLOAD).toEqual(record.PAYLOAD);
+  });
+
+  it.each([{ KATEGORIE: -1 }, { KATEGORIE: 1.5 }, { KATEGORIE: 0, EXTRA: 'false' }, []])(
+    'reports invalid payloads and preserves the original on failed save', (PAYLOAD) => {
+      const file = saveAddress({ record: createRecord(), targetDirectory: tempDir }).address;
+      const before = readFileSync(file.filePath, 'utf8');
+      const record = { ...createRecord(), PAYLOAD };
+      expect(saveAddress({ record, previousFilePath: file.filePath }).ok).toBe(false);
+      expect(readFileSync(file.filePath, 'utf8')).toBe(before);
+      writeFileSync(join(tempDir, 'bad.json'), JSON.stringify(record));
+      expect(loadDirectory(tempDir).errors[0].code).toBe(APP_ERROR_CODES.ADDRESS_FILE_INVALID);
+    }
+  );
+});

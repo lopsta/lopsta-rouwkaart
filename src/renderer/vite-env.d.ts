@@ -5,6 +5,7 @@ import type { AddressFile, AddressRecord } from '../shared/address';
 type LopstaSettings = {
   addressDirectory: string;
   labelCssPath: string;
+  payloadConfig?: import('../shared/payload').PayloadConfig;
   hintMode?: import('../shared/address').HintMode;
 };
 

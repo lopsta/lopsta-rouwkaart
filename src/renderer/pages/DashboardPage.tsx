@@ -1,6 +1,6 @@
+import { activeSwitches, categoriesFor } from '../../shared/payload';
 import { Box, Paper, Stack, Typography } from '@mui/material';
 import { useAppSelector } from '../app/hooks';
-import { CATEGORY_OPTIONS } from '../../shared/address';
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
@@ -14,10 +14,10 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 }
 
 export function DashboardPage() {
-  const { addresses, errors, source } = useAppSelector((state) => state.addresses);
+  const { addresses, errors, source, settings } = useAppSelector((state) => state.addresses);
   const records = addresses.map((item) => item.record);
-  const categoryCounts = CATEGORY_OPTIONS.map((option) => ({
-    label: option.label,
+  const categoryCounts = categoriesFor(settings.payloadConfig, records.map(r => r.PAYLOAD.KATEGORIE)).map((option) => ({
+    ...option,
     count: records.filter((record) => record.PAYLOAD.KATEGORIE === option.value).length
   }));
 
@@ -33,9 +33,9 @@ export function DashboardPage() {
       <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
         <Stat label="Adressen" value={addresses.length} />
         <Stat label="Fehlerhafte Dateien" value={errors.length} />
-        <Stat label="Info" value={records.filter((record) => record.PAYLOAD.INFO).length} />
-        <Stat label="Beerdigung" value={records.filter((record) => record.PAYLOAD.BEERDIGUNG).length} />
-        <Stat label="Trauerfeier" value={records.filter((record) => record.PAYLOAD.TRAUERFEIER).length} />
+        {activeSwitches(settings.payloadConfig).map(({ value, label }) => (
+          <Stat key={value} label={label} value={records.filter(record => record.PAYLOAD[value] === true).length} />
+        ))}
       </Stack>
 
       <Paper variant="outlined" sx={{ p: 2 }}>
@@ -44,7 +44,7 @@ export function DashboardPage() {
         </Typography>
         <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 2 }}>
           {categoryCounts.map((item) => (
-            <Stat key={item.label} label={item.label} value={item.count} />
+            <Stat key={item.value} label={item.label} value={item.count} />
           ))}
         </Stack>
       </Paper>

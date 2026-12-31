@@ -1,3 +1,4 @@
+import { PayloadSettings } from '../components/PayloadSettings';
 import { Box, Button, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { chooseInitialDirectory, chooseLabelCss, generateLabelCss, updateSettings } from '../features/addressesSlice';
@@ -14,6 +15,8 @@ export function SettingsPage() {
           Zentrale Einstellungen für Adressordner, Adresshinweise und Etiketten-CSS.
         </Typography>
       </Box>
+
+      <PayloadSettings />
 
       <Paper variant="outlined" sx={{ p: 2 }}>
         <TextField

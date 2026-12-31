@@ -71,19 +71,43 @@ function addressFileError(filePath, message, code = APP_ERROR_CODES.ADDRESS_FILE
   };
 }
 
-function isValidAddressRecord(record) {
-  return Boolean(record && typeof record === 'object' && record.NAME && record.KONTAKT && record.PAYLOAD);
+const template = require('../formate/json/adresse.template.json');
+
+function checkAddress(record) {
+  function invalid(message) {
+    throw Object.assign(new Error(message), { code: APP_ERROR_CODES.ADDRESS_FILE_INVALID });
+  }
+  for (const [name, value] of [['Adresse', record], ['NAME', record?.NAME],
+    ['KONTAKT', record?.KONTAKT], ['PAYLOAD', record?.PAYLOAD]]) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) invalid(name + ' muss ein Objekt sein.');
+  }
+  for (const group of ['NAME', 'KONTAKT']) {
+    for (const key of Object.keys(template[group])) {
+      if (record[group][key] === undefined) record[group][key] = '';
+      if (typeof record[group][key] !== 'string') invalid(group + '.' + key + ' muss Text sein.');
+    }
+  }
+  for (const key of ['ID', 'NOTIZ']) {
+    if (record[key] === undefined) record[key] = '';
+    if (typeof record[key] !== 'string') invalid(key + ' muss Text sein.');
+  }
+  if (!record.NAME.NACHNAME.trim()) invalid('NAME.NACHNAME fehlt.');
+  const payload = record.PAYLOAD;
+  if (!Number.isSafeInteger(payload.KATEGORIE) || payload.KATEGORIE < 0) {
+    invalid('PAYLOAD.KATEGORIE muss eine nichtnegative ganze Zahl sein.');
+  }
+  for (const [key, value] of Object.entries(payload)) {
+    if (key !== 'KATEGORIE' && (!key.trim() || typeof value !== 'boolean')) {
+      invalid('PAYLOAD.' + key + ' muss ein benannter Schalter mit true oder false sein.');
+    }
+  }
+  return record;
 }
 
 function readAddressFile(filePath) {
   try {
     const raw = fs.readFileSync(filePath, 'utf8');
-    const record = JSON.parse(raw);
-    if (!isValidAddressRecord(record)) {
-      throw Object.assign(new Error('Datei entspricht nicht dem Adressschema.'), {
-        code: APP_ERROR_CODES.ADDRESS_FILE_INVALID
-      });
-    }
+    const record = checkAddress(JSON.parse(raw));
     return {
       ok: true,
       address: {
@@ -161,7 +185,7 @@ function saveAddress(payload) {
       };
     }
 
-    const nextRecord = { ...record, ID: record.ID || generateUID() };
+    const nextRecord = checkAddress({ ...structuredClone(record), ID: record.ID || generateUID() });
     const nextPath = uniqueJsonPath(directoryPath, nextRecord, previousFilePath);
     fs.mkdirSync(directoryPath, { recursive: true });
     fs.writeFileSync(nextPath, JSON.stringify(nextRecord, null, 2), 'utf8');

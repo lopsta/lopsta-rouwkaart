@@ -194,8 +194,8 @@ export function HomePage() {
             Freund:in, Bekannte:r, beruflicher Kontakt oder sonstiger Kontakt.
           </Typography>
           <Typography>
-            Die Schalter „Info“, „Beerdigung“ und „Trauerfeier“ dienen der späteren Auswahl. Sie können genutzt werden,
-            um Etiketten gezielt nur für bestimmte Gruppen zu erzeugen.
+            Unter Einstellungen können Sie Kategorien und Schalter hinzufügen, umbenennen oder ausblenden.
+            Die Vorgaben sind „Info“, „Beerdigung“ und „Trauerfeier“. Ausgeblendete Werte bleiben gespeichert.
           </Typography>
           <Typography>
             Die Notiz ist für interne Hinweise gedacht. Sie wird nicht auf Etiketten ausgegeben und auch nicht in den
@@ -222,7 +222,7 @@ export function HomePage() {
         <HelpTopic title="Etiketten vorbereiten, prüfen und ausgeben">
           <Typography>
             Auf der Seite „Etiketten“ werden gültige Adressen für die Ausgabe zusammengestellt. Ohne Filter werden alle
-            gültigen Adressen verwendet. Filter nach Kategorie, „Info“, „Beerdigung“ und „Trauerfeier“ können kombiniert
+            gültigen Adressen verwendet. Filter nach Kategorie und eigenen Schaltern können kombiniert
             werden.
           </Typography>
           <Typography>
