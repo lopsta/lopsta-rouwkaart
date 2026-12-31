@@ -6,7 +6,7 @@ import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { createAddress, openDirectory, openFile, selectHasUnsavedChanges } from '../features/addressesSlice';
 import { getLopstaApi } from '../services/lopstaApi';
 
-const confirmLeave = (dirty: boolean) => !dirty || window.confirm('Ungespeicherte Aenderungen verwerfen?');
+import { useAddressConfirmation } from './useAddressConfirmation';
 
 export function LopstaMenu() {
   const navigate = useNavigate();
@@ -14,27 +14,15 @@ export function LopstaMenu() {
   const dispatch = useAppDispatch();
   const dirty = useAppSelector(selectHasUnsavedChanges);
 
-  const go = (path: string) => {
-    if (confirmLeave(dirty)) navigate(path);
-  };
-
-  const openDir = () => {
-    if (confirmLeave(dirty)) void dispatch(openDirectory());
-  };
-
-  const openSingleFile = () => {
-    if (confirmLeave(dirty)) void dispatch(openFile());
-  };
-
-  const newAddress = () => {
-    if (!confirmLeave(dirty)) return;
+  const { confirmLeave, dialog } = useAddressConfirmation(dirty);
+  const go = (path: string) => confirmLeave(() => navigate(path));
+  const openDir = () => confirmLeave(() => dispatch(openDirectory()));
+  const openSingleFile = () => confirmLeave(() => dispatch(openFile()));
+  const newAddress = () => confirmLeave(() => {
     navigate('/edit');
     dispatch(createAddress());
-  };
-
-  const close = () => {
-    if (confirmLeave(dirty)) void getLopstaApi().closeApp();
-  };
+  });
+  const close = () => confirmLeave(() => getLopstaApi().closeApp());
 
   return (
     <Box
@@ -47,6 +35,7 @@ export function LopstaMenu() {
         p: '6px 12px 6px 0'
       }}
     >
+      {dialog}
       <Box
         sx={{
           width: 52,

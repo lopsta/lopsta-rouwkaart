@@ -1,3 +1,4 @@
+import { useAddressConfirmation } from '../components/useAddressConfirmation';
 import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import {
@@ -43,7 +44,7 @@ function ToolButton({ label, icon, onClick, disabled = false }: { label: string;
   return (
     <Tooltip title={label}>
       <span>
-        <IconButton onClick={onClick} disabled={disabled} size="small">
+        <IconButton aria-label={label} onClick={onClick} disabled={disabled} size="small">
           <Icon icon={icon} width={24} height={24} />
         </IconButton>
       </span>
@@ -85,10 +86,8 @@ export function EditPage() {
 
   const update = (path: string[], value: string | number | boolean) => dispatch(updateDraftValue({ path, value }));
 
-  const selectAddress = (address: AddressFile) => {
-    if (dirty && !window.confirm('Ungespeicherte Aenderungen verwerfen?')) return;
-    dispatch(selectAddressFile(address));
-  };
+  const { confirmLeave, confirmDelete, dialog } = useAddressConfirmation(dirty);
+  const selectAddress = (address: AddressFile) => confirmLeave(() => dispatch(selectAddressFile(address)));
 
   const save = async () => {
     if (validationErrors.length > 0) {
@@ -99,10 +98,8 @@ export function EditPage() {
     await dispatch(saveDraft());
   };
 
-  const remove = async () => {
-    if (!selectedFilePath) return;
-    if (!window.confirm(`Datei endgueltig loeschen?\n${selectedFilePath}`)) return;
-    await dispatch(deleteSelected());
+  const remove = () => {
+    if (selectedFilePath) confirmDelete(selectedFilePath, () => dispatch(deleteSelected()));
   };
 
   const copyAddressToClipboard = async () => {
@@ -122,10 +119,11 @@ export function EditPage() {
 
   return (
     <Box sx={{ height: '100%', display: 'grid', gridTemplateColumns: 'minmax(280px, 1fr) minmax(520px, 2fr)', gap: 2 }}>
+      {dialog}
       <Paper variant="outlined" sx={{ minHeight: 0, display: 'flex', flexDirection: 'column' }}>
         <Stack direction="row" spacing={0.5} sx={{ p: 1, alignItems: 'center' }}>
-          <ToolButton label="Refresh" icon={icons.refresh} onClick={() => void dispatch(refreshSource())} />
-          <ToolButton label="Neue Adresse" icon={icons.plus} onClick={() => dispatch(createAddress())} />
+          <ToolButton label="Refresh" icon={icons.refresh} onClick={() => confirmLeave(() => dispatch(refreshSource()))} />
+          <ToolButton label="Neue Adresse" icon={icons.plus} onClick={() => confirmLeave(() => dispatch(createAddress()))} />
           <ToolButton label="Kopieren" icon={icons.copy} onClick={() => void copyAddressToClipboard()} disabled={!draft} />
           <Box sx={{ flex: 1 }} />
           {dirty && <Typography variant="caption">Ungespeichert</Typography>}
@@ -182,7 +180,7 @@ export function EditPage() {
       <Paper variant="outlined" sx={{ minHeight: 0, display: 'flex', flexDirection: 'column' }}>
         <Stack direction="row" spacing={0.5} sx={{ p: 1, alignItems: 'center' }}>
           <ToolButton label="Speichern" icon={icons.save} onClick={() => void save()} />
-          <ToolButton label="Loeschen" icon={icons.delete} onClick={() => void remove()} disabled={!selectedFilePath} />
+          <ToolButton label="Loeschen" icon={icons.delete} onClick={remove} disabled={!selectedFilePath} />
           <ToolButton label="Kopieren" icon={icons.copy} onClick={() => void copyAddressToClipboard()} />
           <Box sx={{ flex: 1 }} />
           <Typography variant="caption" color={validationErrors.length ? 'error' : dirty ? 'primary' : 'text.secondary'}>
