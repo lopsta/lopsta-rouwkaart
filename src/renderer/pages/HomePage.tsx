@@ -164,6 +164,14 @@ export function HomePage() {
           </Typography>
         </HelpTopic>
 
+        <HelpTopic title="Gemeinsame Anschrift">
+          <Typography>
+            Wählen Sie „Eheleute“ für eine gemeinsame Anrede. Für frei formulierte Anschriften wählen Sie „ohne“
+            und tragen beide Namen mit den gewünschten Anreden im Feld „Nachname“ ein. Lassen Sie Vorname und
+            Titel leer. Prüfen Sie vor dem Druck, ob beide Namen und die Anschrift vollständig auf das Etikett passen.
+          </Typography>
+        </HelpTopic>
+
         <HelpTopic title="Personen- und Firmenadressen">
           <Typography>
             Für Personenadressen werden Titel, Vorname und Nachname zur Empfängerzeile zusammengesetzt. Das Feld

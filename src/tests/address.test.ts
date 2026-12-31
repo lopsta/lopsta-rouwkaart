@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addressToClipboardText,
+  addressToLabelLines,
   buildJsonFilename,
   emptyAddress,
   normalizeFilenamePart,
@@ -44,7 +45,7 @@ describe('address validation', () => {
 
   it('reports questionable entries without preventing a save', () => {
     const record = emptyAddress();
-    Object.assign(record.NAME, { NACHNAME: 'Li', ANREDE: 'Eheleute', VORNAME: '123' });
+    Object.assign(record.NAME, { NACHNAME: 'Li', ANREDE: 'Unbekannt', VORNAME: '123' });
     Object.assign(record.KONTAKT, { STRASSE: '???', HAUSNUMMER: 'abc', POSTLEITZAHL: '12', ORT: '123' });
     expect(addressHints(record)).toHaveLength(6);
     expect(validateAddress(record)).toEqual([]);
@@ -65,6 +66,30 @@ describe('address validation', () => {
     record.NAME.NACHNAME = 'Muster';
     record.KONTAKT.FIRMA = 'Firma';
     expect(validateAddress(record)).toEqual([]);
+  });
+});
+
+describe('recipient salutations', () => {
+  it('offers the requested order and prints Eheleute', () => {
+    expect(SALUTATION_OPTIONS).toEqual(['Herr', 'Frau', 'Familie', 'Eheleute', 'Firma', 'ohne']);
+    const record = emptyAddress();
+    Object.assign(record.NAME, { ANREDE: 'Eheleute', NACHNAME: 'Müller' });
+    expect(addressToLabelLines(record)).toEqual(['Eheleute Müller']);
+    expect(addressToClipboardText(record)).toBe('Eheleute Müller');
+  });
+
+  it('accepts a free recipient without a given name or printed placeholder', () => {
+    const record = emptyAddress();
+    const names = 'Herr Hans Müller und Frau Dr. Henriette Mayer';
+    Object.assign(record.NAME, { ANREDE: 'ohne', NACHNAME: names });
+    Object.assign(record.KONTAKT, { STRASSE: 'Am Markt', HAUSNUMMER: '12', POSTLEITZAHL: '01067', ORT: 'Dresden' });
+    expect(validateAddress(record)).toEqual([]);
+    expect(addressHints(record)).toEqual([]);
+    const lines = [names, 'Am Markt 12', '01067 Dresden'];
+    expect(addressToLabelLines(record)).toEqual(lines);
+    expect(addressToClipboardText(record)).toBe(lines.join('\n'));
+    record.NAME.ANREDE = '';
+    expect(addressHints(record)).toContain('Anrede fehlt');
   });
 });
 

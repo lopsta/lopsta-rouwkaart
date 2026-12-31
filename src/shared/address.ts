@@ -1,6 +1,6 @@
 export const UID_CHARS = 'lopsta0123456789';
 export const SEGMENT_LENGTHS = [8, 4, 4, 4, 12];
-export const SALUTATION_OPTIONS = ['Herr', 'Frau', 'Familie', 'Firma'] as const;
+export const SALUTATION_OPTIONS = ['Herr', 'Frau', 'Familie', 'Eheleute', 'Firma', 'ohne'] as const;
 
 export type AddressRecord = {
   ID: string;
@@ -138,7 +138,7 @@ export function addressHints({ NAME, KONTAKT }: AddressRecord): string[] {
 
   if (!NAME.ANREDE.trim()) hints.push('Anrede fehlt');
   else if (!SALUTATION_OPTIONS.some(option => option === NAME.ANREDE)) hints.push('Anrede prüfen');
-  check('Vorname', NAME.VORNAME, /^(?=.*\p{L})[\p{L}\p{M} .’'–-]+$/u);
+  if (NAME.ANREDE !== 'ohne') check('Vorname', NAME.VORNAME, /^(?=.*\p{L})[\p{L}\p{M} .’'–-]+$/u);
   check('Straße', KONTAKT.STRASSE, /\p{L}/u);
   check('Hausnummer', KONTAKT.HAUSNUMMER, /^\d[\d\p{L} ./–-]*$/u);
   check('Postleitzahl', KONTAKT.POSTLEITZAHL, /^\d{5}$/);
@@ -158,7 +158,8 @@ export function addressToLabelLines(record: AddressRecord): string[] {
   const companyExtra = record.KONTAKT['FIRMA-ZUSATZ'].trim();
   const street = cleanLine(`${record.KONTAKT.STRASSE} ${record.KONTAKT.HAUSNUMMER}`);
   const city = cleanLine(`${record.KONTAKT.POSTLEITZAHL} ${record.KONTAKT.ORT}`);
-  const person = cleanLine(`${title} ${firstName} ${lastName}`);
+  const prefix = record.NAME.ANREDE === 'Eheleute' ? 'Eheleute' : '';
+  const person = cleanLine(`${prefix} ${title} ${firstName} ${lastName}`);
 
   if (company || companyExtra) {
     return [company, companyExtra, cleanLine(`z. Hd. ${person}`), street, city].filter(Boolean);
@@ -170,7 +171,8 @@ export function addressToLabelLines(record: AddressRecord): string[] {
 export function addressToClipboardText(record: AddressRecord): string {
   const company = record.KONTAKT.FIRMA.trim();
   const companyExtra = record.KONTAKT['FIRMA-ZUSATZ'].trim();
-  const person = cleanLine(`${record.NAME.ANREDE} ${record.NAME.TITEL} ${record.NAME.VORNAME} ${record.NAME.NACHNAME}`);
+  const salutation = record.NAME.ANREDE === 'ohne' ? '' : record.NAME.ANREDE;
+  const person = cleanLine(`${salutation} ${record.NAME.TITEL} ${record.NAME.VORNAME} ${record.NAME.NACHNAME}`);
   const street = cleanLine(`${record.KONTAKT.STRASSE} ${record.KONTAKT.HAUSNUMMER}`);
   const city = cleanLine(`${record.KONTAKT.POSTLEITZAHL} ${record.KONTAKT.ORT}`);
 

@@ -70,7 +70,11 @@ const escapeJson = (value: unknown) =>
   JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
 export function buildLabelsHtml(records: AddressRecord[], css = defaultCss): string {
-  const labels = records.map((record) => ({ id: record.ID, lines: addressToLabelLines(record) }));
+  const labels = records.map((record) => ({
+    id: record.ID,
+    lines: addressToLabelLines(record),
+    wrapRecipient: record.NAME.ANREDE === 'ohne' || record.NAME.ANREDE === 'Eheleute'
+  }));
 
   return `<!doctype html>
 <html lang="de">
@@ -126,9 +130,13 @@ export function buildLabelsHtml(records: AddressRecord[], css = defaultCss): str
   function renderLabel(labelData) {
     const label = document.createElement('div');
     label.className = 'etikett';
-    labelData.lines.forEach((line) => {
+    labelData.lines.forEach((line, index) => {
       const field = document.createElement('div');
       field.className = 'feld';
+      if (labelData.wrapRecipient && index === 0) {
+        field.style.whiteSpace = 'normal';
+        field.style.overflowWrap = 'anywhere';
+      }
       field.textContent = line;
       label.appendChild(field);
     });

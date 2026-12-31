@@ -76,6 +76,7 @@ export function EditPage() {
   const validationErrors = validateAddress(draft);
   const [invalidDraft, setInvalidDraft] = useState<string | null>(null);
   const draftKey = selectedFilePath || draft.ID;
+  const freeRecipient = draft.NAME.ANREDE === 'ohne';
   const salutationValid = SALUTATION_OPTIONS.includes(draft.NAME.ANREDE as (typeof SALUTATION_OPTIONS)[number]);
   const hints = addressHints(draft);
   const showHints = settings.hintMode === 'always' || (settings.hintMode !== 'never' && hints.length > 0);
@@ -135,7 +136,7 @@ export function EditPage() {
               <ListItemText
                 primary={
                   <Typography noWrap>
-                    {`${item.record.NAME.NACHNAME || '-'}, ${item.record.NAME.VORNAME || item.record.KONTAKT.FIRMA || '-'}`}
+                    {[item.record.NAME.NACHNAME, item.record.NAME.VORNAME || item.record.KONTAKT.FIRMA].filter(Boolean).join(', ')}
                   </Typography>
                 }
                 secondary={
@@ -211,7 +212,7 @@ export function EditPage() {
                   value={draft.NAME.ANREDE}
                   onChange={(e) => update(['NAME', 'ANREDE'], e.target.value)}
                 >
-                  <MenuItem value=""><em>Keine Anrede</em></MenuItem>
+                  <MenuItem value=""><em>Noch offen</em></MenuItem>
                   {!salutationValid && draft.NAME.ANREDE && (
                     <MenuItem value={draft.NAME.ANREDE} disabled>{draft.NAME.ANREDE}</MenuItem>
                   )}
@@ -225,8 +226,14 @@ export function EditPage() {
               <TextField label="Titel" value={draft.NAME.TITEL} onChange={(e) => update(['NAME', 'TITEL'], e.target.value)} fullWidth />
             </Stack>
             <Stack direction="row" spacing={2}>
-              <TextField label="Vorname" value={draft.NAME.VORNAME} onChange={(e) => update(['NAME', 'VORNAME'], e.target.value)} fullWidth />
-              <TextField required label="Nachname" value={draft.NAME.NACHNAME} onChange={(e) => update(['NAME', 'NACHNAME'], e.target.value)} fullWidth />
+              {(!freeRecipient || draft.NAME.VORNAME) && (
+                <TextField label="Vorname" value={draft.NAME.VORNAME} onChange={(e) => update(['NAME', 'VORNAME'], e.target.value)} fullWidth />
+              )}
+              <TextField
+                required fullWidth label="Nachname" value={draft.NAME.NACHNAME}
+                onChange={(e) => update(['NAME', 'NACHNAME'], e.target.value)}
+                helperText={freeRecipient ? 'Vollständige Empfängerangabe mit Anreden hier eintragen. Vorname und Titel können leer bleiben.' : undefined}
+              />
             </Stack>
 
             <Typography variant="h6">Kontakt</Typography>

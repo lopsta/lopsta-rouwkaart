@@ -72,7 +72,11 @@ Die Anrede ist eine feste Auswahl. Zulässig sind:
 - Herr,
 - Frau,
 - Familie,
-- Firma.
+- Eheleute,
+- Firma,
+- ohne.
+
+Mit „ohne“ kann die vollständige Empfängerangabe im Feld „Nachname“ stehen. Ein leerer Vorname löst dann keinen Hinweis aus. „ohne“ erscheint weder auf Etiketten noch in der Zwischenablage.
 
 ### Kategorien und Markierungen
 
@@ -264,7 +268,7 @@ Die App erwartet die Struktur aus `formate/json/adresse.template.json`.
 | Feld | Bedeutung |
 | --- | --- |
 | `ID` | Fachliche eindeutige Kennung im Lopsta-Format. |
-| `NAME.ANREDE` | Auswahl für Herr, Frau, Familie oder Firma. |
+| `NAME.ANREDE` | Auswahl für Herr, Frau, Familie, Eheleute, Firma oder ohne. |
 | `NAME.NACHNAME` | Pflichtfeld und Bestandteil des Dateinamens. |
 | `NAME.VORNAME` | Optionaler Vorname. |
 | `NAME.TITEL` | Optionaler Titel für Anschrift und Etikett. |
