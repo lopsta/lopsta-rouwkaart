@@ -1,840 +1,390 @@
-# lopstaROUWKAART
+# lopsta-rouwkaart
 
-`lopstaROUWKAART` ist eine lokale Desktop-Anwendung zur Verwaltung von Adressen für Trauerkarten und zur Ausgabe druckbarer Adressetiketten. Die Anwendung richtet sich an Situationen, in denen rund um einen Todesfall ein sauberer, nachvollziehbarer und lokal gespeicherter Adressbestand benötigt wird.
+**lopsta-rouwkaart** ist eine lokale Desktop-App für die Adressverwaltung und den Versand von Trauerkarten. Sie können zunächst nur einen Nachnamen aufnehmen, die Anschrift später ergänzen und für verschiedene Anlässe Empfänger auswählen. Die App druckt Etiketten und A4-Adresslisten und exportiert HTML und CSV.
 
-Technisch ist das Projekt eine Electron-App mit React, React Router, Redux Toolkit, MUI Material UI und Vite. Die App arbeitet ohne Serverkomponente. Adressen werden als einzelne JSON-Dateien auf dem lokalen Dateisystem gespeichert.
+Jede Adresse liegt in einer eigenen JSON-Datei. Sie bestimmen den Speicherort. Für die Adressverwaltung sind weder ein Konto noch ein Datenbankserver erforderlich. Die App verschickt keine Nachrichten und führt keine Versandhistorie.
 
-## Inhaltsverzeichnis
+## Wegweiser
 
-- [Projektziel](#projektziel)
-- [Funktionsumfang](#funktionsumfang)
-- [Bedienung für Benutzerinnen und Benutzer](#bedienung-für-benutzerinnen-und-benutzer)
-- [Datenhaltung und Dateiformat](#datenhaltung-und-dateiformat)
-- [Etiketten, Druck und HTML-Export](#etiketten-druck-und-html-export)
-- [Technischer Aufbau](#technischer-aufbau)
-- [Projektstruktur](#projektstruktur)
-- [Installation und Entwicklung](#installation-und-entwicklung)
-- [Build, Packaging und Auslieferung](#build-packaging-und-auslieferung)
-- [Tests und Qualitätssicherung](#tests-und-qualitätssicherung)
-- [Sicherheit und Datenschutz](#sicherheit-und-datenschutz)
-- [Lizenzhinweis und Nutzung auf eigenes Risiko](#lizenzhinweis-und-nutzung-auf-eigenes-risiko)
+- [Schnellstart](#schnellstart)
+- [Navigation und Adressbestand](#navigation-und-adressbestand)
+- [Adressen bearbeiten](#adressen-bearbeiten)
+- [Kategorien und Schalter](#kategorien-und-schalter)
+- [Dashboard und Versand](#dashboard-und-versand)
+- [Drucken und Exportieren](#drucken-und-exportieren)
+- [Eigene Druckvorlagen](#eigene-druckvorlagen)
+- [Datenschutz und Sicherung](#datenschutz-und-sicherung)
+- [Fehlerhilfe](#fehlerhilfe)
+- [Adressdateien](#adressdateien)
+- [Einstellungen](#einstellungen)
+- [Entwicklung und Tests](#entwicklung-und-tests)
+- [Architektur](#architektur)
+- [Windows-Pakete](#windows-pakete)
+- [Lizenz und Eigenverantwortung](#lizenz-und-eigenverantwortung)
 
-## Projektziel
+## Schnellstart
 
-Das Projekt soll eine einfache, lokal nutzbare Adressverwaltung bereitstellen, die speziell auf die Vorbereitung von Trauerkarten und Adressetiketten zugeschnitten ist.
+Für den Start aus dem Quellcode folgen Sie [Entwicklung und Tests](#entwicklung-und-tests). Liegt Ihnen `lopsta-rouwkaartSetup.exe` vor, führen Sie die Installationsdatei unter Windows aus und öffnen Sie die App.
 
-Die App soll insbesondere:
+1. Wählen Sie beim ersten Start einen beschreibbaren Ordner. Nutzen Sie für den ersten Durchgang einen eigenen Testordner.
+2. Klicken Sie in der roten Leiste auf **Neue Adresse** (Plus). Füllen Sie **Nachname** aus und speichern Sie. Ergänzen Sie Anschrift, Anrede und Vorname und speichern Sie erneut.
+3. Legen Sie eine zweite Testadresse an und aktivieren Sie nur bei einer der beiden den Schalter **Trauerfeier**.
+4. Wählen Sie im **Dashboard** unter **Etiketten vorbereiten** den Schalter **Trauerfeier**. Bei den beiden Testadressen muss jetzt genau eine ausgewählt sein.
+5. Öffnen Sie **Zur Etikettenvorschau**. Kontrollieren Sie Empfängergruppe, Empfänger und Druckvorlage. Drucken Sie vor dem Einsatz von Etikettenbögen eine Seite auf Normalpapier.
 
-- Adressen strukturiert erfassen,
-- jede Adresse als eigene JSON-Datei speichern,
-- bestehende JSON-Adressbestände aus einem Ordner laden,
-- einzelne JSON-Adressdateien öffnen,
-- Adressen suchen, bearbeiten, kopieren, löschen und speichern,
-- fehlerhafte JSON-Dateien melden, ohne den gesamten Bestand zu blockieren,
-- Adressen nach Kategorien und Markierungen filtern,
-- druckbare Etiketten als Vorschau, Druckauftrag und eigenständige HTML-Datei ausgeben,
-- zentrale Einstellungen wie Standard-Adressordner und Etiketten-CSS dauerhaft speichern.
+Die Startseite **Home** enthält eine aufklappbare Bedienungsanleitung. Die App speichert Adressen erst mit **Speichern**. Prüfen Sie vor dem Schließen, ob das Formular noch ungespeicherte Eingaben anzeigt.
 
-Die Anwendung ist bewusst lokal aufgebaut. Es gibt keine Datenbank, keinen Cloud-Sync und keine externe Backend-API. Der Adressordner selbst ist die zentrale Datenbasis und kann durch Kopieren des Ordners gesichert werden.
+## Navigation und Adressbestand
 
-## Funktionsumfang
+Die Symbole der roten Leiste zeigen beim Überfahren mit der Maus ihre Bezeichnung.
 
-### Lokale Adressverwaltung
-
-`lopstaROUWKAART` lädt Adressen aus einem aktiven Adressbestand. Dieser aktive Bestand kann sein:
-
-- der dauerhaft konfigurierte Standard-Adressordner,
-- ein manuell geöffneter anderer Ordner,
-- eine einzelne manuell geöffnete JSON-Datei.
-
-Bei einem Ordner werden alle Dateien mit der Endung `.json` eingelesen. Gültige Adressen erscheinen in der Adressliste. Fehlerhafte Dateien werden separat gemeldet.
-
-### Adressformular
-
-Das Formular bildet die fachliche Struktur einer Adresse ab:
-
-- Name,
-- Kontakt,
-- Payload,
-- Notiz.
-
-Benutzerinnen und Benutzer können Personenadressen und Firmenadressen pflegen. Für Firmenadressen kann der Vorname leer bleiben, wenn eine Firma angegeben ist.
-
-### Validierung
-
-Zum Speichern genügt ein Nachname. Weitere Angaben können später ergänzt werden.
-Im rechten Formularbereich weist ein Panel auf fehlende oder auffällige Werte bei Anrede, Vorname, Straße, Hausnummer, Postleitzahl und Ort hin. Für Postleitzahlen gilt die deutsche Form mit fünf Ziffern als Richtwert. Hinweise verhindern das Speichern nicht.
-
-Unter **Einstellungen → Hinweispanel im Adressformular** lässt sich die Anzeige dauerhaft festlegen. Zur Auswahl stehen „Immer anzeigen“, „Nur bei Hinweisen“ (Standard) und „Nie anzeigen“.
-
-Die Anrede ist eine feste Auswahl. Zulässig sind:
-
-- Herr,
-- Frau,
-- Familie,
-- Eheleute,
-- Firma,
-- ohne.
-
-Mit „ohne“ kann die vollständige Empfängerangabe im Feld „Nachname“ stehen. Ein leerer Vorname löst dann keinen Hinweis aus. „ohne“ erscheint weder auf Etiketten noch in der Zwischenablage.
-
-### Kategorien und Markierungen
-
-Unter **Einstellungen → Kategorien und Schalter → Auswahl bearbeiten** lassen sich Namen ändern, Einträge hinzufügen und ausblenden. Mit **Speichern** gelten die Änderungen für alle Adressordner. Die erste Kategorie bleibt als Vorgabe aktiv. Alle Schalter lassen sich ausblenden.
-
-Pro Adresse wird eine Kategorie gewählt. Die Standardwerte für `PAYLOAD.KATEGORIE` sind
-
-| Wert | Bedeutung |
-| ---: | --- |
-| `0` | Nicht zugeordnet |
-| `1` | Familie |
-| `2` | Freund:in |
-| `3` | Bekannte:r |
-| `4` | Beruflicher Kontakt |
-| `5` | Sonstige:r |
-
-Standardmäßig gibt es drei boolesche Markierungen.
-
-- `INFO`,
-- `BEERDIGUNG`,
-- `TRAUERFEIER`.
-
-Neue Adressen starten mit aktivem Info-Schalter, sofern dieser eingeblendet ist. Neue eigene Schalter sind ausgeschaltet. Bei der Etikettenauswahl müssen alle ausgewählten Schalter zutreffen.
-
-Die JSON-Prüfung akzeptiert nichtnegative ganzzahlige Kategorie-IDs und beliebig viele benannte Schalter mit `true` oder `false`. Neue Schalter erhalten einen stabilen Schlüssel mit Präfix `FLAG_`. Ein fehlender Schalter zählt als aus. Beim Umbenennen oder Ausblenden bleiben die gespeicherten Zuordnungen erhalten. Inaktive Kategorien bleiben bei bereits zugeordneten Adressen sichtbar. Die Bezeichnungen liegen in den lokalen Einstellungen. Bei einem Rechnerwechsel deshalb auch die Einstellungen sichern.
-
-## Bedienung für Benutzerinnen und Benutzer
-
-### Erster Start
-
-Beim ersten Start lädt die App die gespeicherten Einstellungen. Wenn noch kein Standard-Adressordner hinterlegt ist, fordert die Anwendung zur Auswahl eines Ordners auf.
-
-Dieser Ordner ist der zentrale Speicherort für neue Adressen. Er sollte an einem Ort liegen, der regelmäßig gesichert werden kann.
-
-### Linkes Menü
-
-Links befindet sich das schmale Lopsta-Menü. Es enthält Symbolbuttons für Navigation und Aktionen.
-
-| Menüpunkt | Zweck |
+| Symbol oder Seite | Funktion |
 | --- | --- |
-| Home | Öffnet die Start- und Hilfeseite. |
-| Dashboard | Zeigt statistische Kennzahlen zum aktiven Adressbestand. |
-| Bearbeiten | Öffnet die Adressliste und das Bearbeitungsformular. |
-| Drucken | Öffnet Filter, Vorlagen, Druck sowie HTML- und CSV-Export. |
-| Ordner öffnen | Lädt einen anderen Ordner als aktiven Adressbestand. |
-| Datei öffnen | Lädt eine einzelne JSON-Datei als aktiven Bestand. |
-| Neue Adresse | Wechselt zur Bearbeitungsseite und legt einen neuen Entwurf an. |
-| Einstellungen | Öffnet Standard-Adressordner und Etiketten-CSS. |
-| App schließen | Beendet die Electron-Anwendung. |
+| Home | Anleitung und Lizenzhinweis öffnen |
+| Dashboard | Bestand prüfen, nach Gruppen arbeiten, Versand vorbereiten |
+| Bearbeiten | Adressen suchen, auswählen, ändern, kopieren und löschen |
+| Drucken | Empfänger filtern, Layout wählen, Vorschau, Druck, HTML und CSV aufrufen |
+| Ordner öffnen | Einen Adressordner für die Sitzung laden |
+| Datei öffnen | Eine einzelne JSON-Datei laden |
+| Neue Adresse | Leeres Formular öffnen |
+| Einstellungen | Standardordner, Hinweise, Kategorien, Schalter und Etiketten-CSS festlegen |
+| App schließen | Anwendung beenden |
 
-Wenn ungespeicherte Änderungen vorhanden sind, fragt die App vor Seitenwechseln, Dateiwechseln, Ordnerwechseln und Schließen nach, ob die Änderungen verworfen werden sollen.
+### Wo wird gespeichert?
 
-### Home
+| Situation | Ziel beim Speichern |
+| --- | --- |
+| Sie bearbeiten eine vorhandene Adresse. | Der Ordner der ausgewählten Datei bleibt erhalten. Der Dateiname kann sich ändern. |
+| Sie erfassen im Ordnermodus eine neue Adresse. | Die App schreibt in den aktuell geöffneten Ordner. |
+| Sie haben eine einzelne Datei geöffnet und erfassen eine neue Adresse. | Die App schreibt die neue Datei in den Standardordner. Die neue Datei ist anschließend das Ziel für „Refresh“. |
 
-Die Home-Seite dient als Einstieg und Benutzerhilfe. Sie erklärt Zweck, lokale Speicherung, erste Einrichtung, Bearbeitung, Pflichtfelder, Etikettenausgabe, Datensicherung und Lizenzhinweise.
+**Einstellungen → Adressordner → Ordner festlegen** speichert den Startordner und lädt ihn sofort. Ein über die Leiste geöffneter Ordner oder eine einzelne Datei ändert diese Vorgabe nicht. Prüfen Sie den aktiven Pfad im Dashboard, indem Sie auf den Bestandsnamen zeigen.
 
-### Dashboard
+Die App liest reguläre Dateien mit der Endung `.json` direkt im Ordner. Groß- und Kleinschreibung der Endung sind unerheblich. Unterordner werden nicht durchsucht. Bewahren Sie fachfremde JSON-Dateien und die Einstellungsdatei außerhalb des Adressordners auf.
 
-Die Kennzahlen öffnen alle, vollständige oder zu prüfende Adressen. „Vollständig“ bedeutet, dass die Formularprüfung keine Hinweise liefert. Eine postalische Zustellbarkeit wird damit nicht bestätigt. Mehrere Hinweise derselben Adresse zählen in der Gesamtzahl nur einmal.
+Änderungen in anderen Programmen erscheinen nach **Refresh** in der Adressliste oder nach einem Klick auf den kreisförmigen Pfeil im Dashboard. Vermeiden Sie parallele Bearbeitung derselben Datei. Beim Speichern gibt es keine automatische Zusammenführung.
 
-- Über die Prüfliste lassen sich fehlende oder auffällige Felder gezielt bearbeiten. Der Filter wird nach dem Speichern aktualisiert und lässt sich mit dem Kreuz über der Liste entfernen.
-- Mögliche Dubletten haben übereinstimmende Namen, Firma, Straße, Hausnummer, PLZ und Ort. Die Zahl zählt betroffene Dateien. Die App löscht oder vereinigt keine Einträge automatisch.
-- Fehlerhafte Dateien werden separat mit Dateinamen und Fehlergrund angezeigt.
-- Die Etikettenvorschau übernimmt die ausgewählten Schalter gemeinsam. Auch unvollständige Adressen bleiben in der Auswahl. Die Bogenanzahl wird anhand des Etikettenlayouts geschätzt.
-- Die Kategorien öffnen die passenden Adressen. „Zuletzt bearbeitet“ zeigt die fünf neuesten Dateien nach Änderungszeit, einschließlich externer Änderungen.
-- Der vollständige Pfad steht im Tooltip des Bestandsnamens. Der Pfeil daneben lädt den Bestand neu.
+## Adressen bearbeiten
 
-### Bearbeiten
+Links stehen die nach Dateinamen sortierten Adressen, rechts das Formular. Die Suche findet Teilzeichenfolgen in Dateiname, Nachname, Vorname, Firma, Ort, E-Mail und Telefon unabhängig von Groß- und Kleinschreibung. Für die vollständige Liste leeren Sie das Suchfeld und schließen gegebenenfalls den Dashboard-Filter mit dem Kreuz.
 
-Die Bearbeitungsseite ist die zentrale Arbeitsfläche.
+- **Anlegen und ändern.** Wählen Sie das Plus oder eine Adresse. Das Diskettensymbol und die Schaltfläche unter dem Formular speichern denselben Entwurf.
+- **Kopieren.** Beide Kopiersymbole übertragen die aktuelle Anschrift einschließlich noch nicht gespeicherter Eingaben als mehrzeiligen Text in die Zwischenablage. Mit Strg+V fügen Sie den Text ein. Dabei entsteht keine Datei.
+- **Verwerfen.** Bei einer Rückfrage führt „Abbrechen“ zurück zum Entwurf. „Verwerfen“ gibt die gewählte Aktion frei. Ein Seitenwechsel allein kann den Entwurf im Speicher belassen. Um die gespeicherte Fassung erneut einzulesen, wählen Sie „Refresh“ und bestätigen die Rückfrage.
+- **Löschen.** Kontrollieren Sie den angezeigten Pfad. Nach Bestätigung entfernt die App die ausgewählte Datei direkt vom Datenträger, ohne Papierkorb oder Rückgängig-Funktion.
 
-Links befinden sich:
+Speichern Sie vor dem Wechsel des Standardordners und vor dem Schließen über das Fensterkreuz. Diese Aktionen können ohne Rückfrage zum Entwurf erfolgen.
 
-- Refresh-Button zum erneuten Laden der Quelle,
-- Button für eine neue Adresse,
-- Kopierbutton für Adresstext,
-- Liste aller geladenen Adressen,
-- Suchfeld,
-- Hinweis auf fehlerhafte Dateien.
+### Pflichtfeld und Hinweise
 
-Rechts befinden sich:
+**Nachname** ist das einzige Pflichtfeld im Formular, auch für Firmen. Ein leerer Wert oder ausschließlich Leerzeichen verhindern das Speichern. Nach der Korrektur können Sie sofort speichern.
 
-- Speichern,
-- Löschen,
-- Kopieren,
-- Statusanzeige für Pflichtfelder und ungespeicherte Änderungen,
-- Formularblöcke für Name, Kontakt, Payload und Notiz,
-- großer Speichern-Button am Ende.
+| Feld | Prüfung für die Hinweisanzeige |
+| --- | --- |
+| Anrede | Einer der sechs Auswahlwerte. „Noch offen“ setzt einen leeren Wert. |
+| Vorname | Mindestens ein Buchstabe. Erlaubt sind außerdem kombinierende Zeichen, Leerzeichen, Punkte, Apostrophe und Bindestriche. Bei „ohne“ entfällt die Prüfung. |
+| Straße und Ort | Jeweils mindestens ein Buchstabe |
+| Hausnummer | Beginnt mit einer Ziffer. Zusätze wie `12 a`, `4–6` oder `7/2` sind möglich. |
+| Postleitzahl | Fünf Ziffern als deutscher Richtwert. Führende Nullen bleiben im Textfeld erhalten. |
 
-Die Suche berücksichtigt:
+Unter **Einstellungen → Hinweispanel im Adressformular** stehen **Immer anzeigen**, **Nur bei Hinweisen** (Vorgabe) und **Nie anzeigen** zur Wahl. Die Einstellung betrifft die Anzeige im Formular. Dashboard und Nachnamenprüfung bleiben aktiv. Hinweise sind Plausibilitätsprüfungen. Auch eine als vollständig gezählte Anschrift kann postalisch falsch sein.
 
-- Dateiname,
-- Nachname,
-- Vorname,
-- Firma,
-- Ort,
-- E-Mail,
-- Telefon.
+### Personen, Firmen und gemeinsame Anschriften
 
-### Adresse speichern
+Die Anreden stehen in der Reihenfolge **Herr**, **Frau**, **Familie**, **Eheleute**, **Firma**, **ohne** zur Verfügung.
 
-Beim Speichern erzeugt die App bei neuen Datensätzen automatisch eine Lopsta-UID, wenn noch keine `ID` vorhanden ist.
+| Gewünschte Ausgabe | Eingabe |
+| --- | --- |
+| Einzelperson | Titel, Vorname und Nachname getrennt eintragen. Titel ist optional. |
+| Eheleute Müller | „Eheleute“ wählen und „Müller“ unter Nachname eintragen. Ein fehlender Vorname kann einen Hinweis auslösen. |
+| Zwei Personen mit unterschiedlichen Namen | „ohne“ wählen. Zum Beispiel „Herrn Hans Müller und Frau Dr. Henriette Mayer“ vollständig unter Nachname eintragen. Titel und Vorname leer lassen. |
+| Firma mit Kontaktperson | Firma und ggf. Firma-Zusatz ausfüllen. Den Namen der Kontaktperson in die Namensfelder eintragen. |
+| Organisation ohne Kontaktperson | Für eine einzelne Empfängerzeile „ohne“ wählen und den Organisationsnamen unter Nachname eintragen. Firma und Firma-Zusatz leer lassen. |
 
-Der Dateiname wird aus den Namensfeldern abgeleitet:
+Bei **ohne** wird ein leeres Vornamensfeld ausgeblendet. Ein eingetragener Vorname bleibt sichtbar und wird weiterhin ausgegeben, bis Sie ihn löschen. „ohne“ selbst erscheint in keiner Anschrift.
 
-- Nur Nachname: `nachname.json`
-- Personenadresse: `nachname__vorname.json`
-- Firmenadresse ohne Vorname: `nachname__firma.json`
+**Etiketten** verwenden Titel, Vorname und Nachname. Nur „Eheleute“ wird als separate Anrede vorangestellt. Ist Firma oder Firma-Zusatz ausgefüllt, erscheinen die Firmenzeilen vor der Kontaktperson mit „z. Hd.“. Straße und Hausnummer sowie Postleitzahl und Ort bilden jeweils eine Zeile. Prüfen Sie lange Angaben auf abgeschnittenen Text.
 
-Wenn der Dateiname bereits existiert, wird ein numerischer Zusatz verwendet, zum Beispiel:
+**Zwischenablage und Adressliste** enthalten die gewählte Anrede außer „ohne“. Die Zwischenablage enthält nur die Anschrift. **Notiz** ist für interne Angaben bestimmt und bleibt in der JSON-Datei. Sie ist weder Teil der kopierten Anschrift noch der Druck- und Exportdaten.
 
-```text
-mueller__anna.json
-mueller__anna__2.json
-mueller__anna__3.json
+## Kategorien und Schalter
+
+Eine Adresse hat **eine Kategorie** und beliebig viele gleichzeitig wählbare Schalter. Kategorien gruppieren Kontakte, Schalter kennzeichnen beispielsweise die Empfänger eines bestimmten Schreibens.
+
+| Kategorie-ID | Vorgabe |
+| ---: | --- |
+| 0 | Nicht zugeordnet |
+| 1 | Familie |
+| 2 | Freund:in |
+| 3 | Bekannte:r |
+| 4 | Beruflicher Kontakt |
+| 5 | Sonstige:r |
+
+Neue Einträge beginnen mit Kategorie 0. Der Schalter **Info** ist aktiviert, sofern er eingeblendet ist. **Beerdigung**, **Trauerfeier** und selbst angelegte Schalter beginnen ausgeschaltet.
+
+1. Öffnen Sie **Einstellungen → Kategorien und Schalter → Auswahl bearbeiten**.
+2. Ändern Sie Namen oder wählen Sie **Kategorie hinzufügen** bzw. **Schalter hinzufügen**. Namen müssen innerhalb ihrer Gruppe eindeutig und ausgefüllt sein. Groß- und Kleinschreibung sowie Leerzeichen am Rand unterscheiden Namen nicht.
+3. Blenden Sie Einträge bei Bedarf aus oder ein. Kategorie 0 bleibt aktiv. Sie können alle Schalter ausblenden.
+4. Klicken Sie auf **Speichern**. Die Auswahl gilt für sämtliche Adressordner dieses Benutzerprofils.
+
+Die Zuordnung erfolgt über feste Kennungen. Umbenennen verändert die Beschriftung auch für vorhandene Zuordnungen. Ausblenden lässt die Daten in den Dateien bestehen. Bereits zugeordnete inaktive Kategorien bleiben mit dem Zusatz „(inaktiv)“ sichtbar. Unbekannte Kategorien erscheinen mit ihrer Nummer. Ein fehlender Schalter gilt als ausgeschaltet. Ausgeblendete Schalter stehen für Auswahl und CSV nicht zur Verfügung.
+
+## Dashboard und Versand
+
+Das Dashboard wertet den geladenen, gespeicherten Bestand aus. Es zeigt keine ungespeicherten Formulareingaben.
+
+| Bereich | Was Sie dort tun können |
+| --- | --- |
+| Adressen | Alle erfolgreich geladenen Adressen öffnen |
+| Vollständig | Einträge ohne Formularhinweis öffnen |
+| Zu prüfen | Adressen mit mindestens einem Hinweis öffnen. Jede Adresse zählt einmal. |
+| Prüfliste | Fehlende Straßen, PLZ oder Orte, Hausnummern, Empfängerangaben und auffällige Formate gezielt bearbeiten |
+| Fehlerhafte Dateien | Dateinamen und Fehlergründe aufrufen. Diese Dateien sind von den Adresszahlen und der Ausgabe ausgeschlossen. |
+| Kategorien | Über einen Balken die Adressen dieser Kategorie öffnen |
+| Zuletzt bearbeitet | Eine der fünf Dateien mit dem jüngsten Änderungszeitpunkt öffnen. Auch externe Änderungen zählen. |
+
+Eine Adresse kann in mehreren Prüfzeilen stehen. Der jeweilige Filter berechnet sich nach dem Speichern neu. Fehlt bei drei Adressen die Straße und Sie ergänzen eine, bleiben zwei Treffer. Ein Klick auf das Kreuz über der Liste hebt den Filter auf.
+
+**Mögliche Dubletten** sind Dateien mit übereinstimmenden Werten für Nachname, Vorname, Firma, Straße, Hausnummer, PLZ und Ort. Der Vergleich vereinheitlicht Unicode-Schreibweise, Groß- und Kleinschreibung und Leerraum. Die Zahl bezeichnet betroffene Dateien, keine Paare. Titel, Anrede, Zusatz, Kontaktnummern und Notizen können unterschiedlich sein. Prüfen Sie die Einträge einzeln. Die App löscht keine Dubletten automatisch. Eine mögliche Dublette kann vollständig sein.
+
+Unter **Etiketten vorbereiten** wählt „Alle“ den gesamten geladenen Bestand. Mehrere Schalter gelten gemeinsam. Die Anzeige trennt die Auswahl nach vollständigen und zu prüfenden Adressen. Die Bogenzahl ergibt sich aus der Auswahl und der Kapazität der voreingestellten Etikettenvorlage. Das Dashboard verwendet bei einem Lesefehler das Standardlayout für die Schätzung. **Zur Etikettenvorschau** überträgt die Schalter auf die Druckseite.
+
+## Drucken und Exportieren
+
+Auf **Drucken** wählen Sie eine Vorlage, eine einzelne Kategorie oder alle Kategorien und beliebig viele Schalter. Eine Adresse muss die Kategorie und alle gesetzten Schalter erfüllen. „Alle Kategorien“ hebt die Kategorieeinschränkung auf. Entfernen Sie alle Häkchen für eine Auswahl ohne Schalterbedingung. Die Suche und die Prüfliste aus „Bearbeiten“ schränken den Druck nicht ein.
+
+**Auch unvollständige Adressen werden ausgegeben.** Vergleichen Sie die Angabe „ausgewählt“ mit der erwarteten Anzahl. Ohne Treffer sind Druck und Export deaktiviert. Ein Vorlagenwechsel lässt die Filter stehen.
+
+| Vorlage | Inhalt |
+| --- | --- |
+| Etiketten · 50 × 30 mm | A4 mit drei Spalten und neun Zeilen, bis zu 27 Adressen |
+| Etiketten · 90 × 34 mm | A4 mit zwei Spalten und acht Zeilen, bis zu 16 Adressen |
+| Adressliste · A4 | Tabelle mit Empfänger, Anschrift, Kontakt einschließlich Telefon, Mobil und E-Mail sowie Kategorie. Die Kopfzeile wiederholt sich beim Seitenumbruch. |
+| Vorgabe oder eigene Druckvorlage | Layout aus der ausgewählten CSS-Datei |
+
+**Drucken** öffnet den Systemdruckdialog. Prüfen Sie Papierformat, Ränder und Skalierung. Vergleichen Sie einen Probeausdruck bei 100 % mit dem Etikettenbogen. Der Druckertreiber kann die Position beeinflussen.
+
+**HTML speichern** schreibt die aktuelle Druckansicht mit eingebettetem CSS in eine eigenständig zu öffnende Datei. Etiketten benötigen JavaScript für den Seitenaufbau. Externe Schriftarten können eine Internetverbindung benötigen. Etiketten-HTML enthält intern die Datensatz-IDs und die Adresszeilen. Listen-HTML enthält auch solche Spalten, die CSS nur optisch ausblendet.
+
+### CSV für Excel und Word
+
+**CSV speichern** verwendet dieselben gefilterten Adressen unabhängig vom Layout. Die Datei enthält eine Kopfzeile und je Adresse einen Datensatz. Spalten sind Anrede, Titel, Vorname, Nachname, Firma, Firmenzusatz, Straße, Hausnummer, PLZ, Ort, Telefon, Mobil, E-Mail und Kategorie. Darauf folgt pro aktivem Schalter eine Spalte mit dem Präfix `Schalter_` und dem Wert `Ja` oder `Nein`. IDs und Notizen fehlen bewusst. „ohne“ ergibt ein leeres Anredefeld.
+
+1. Öffnen Sie in Excel **Daten → Aus Text/CSV** und wählen Sie die exportierte Datei.
+2. Stellen Sie UTF-8 und Semikolon ein. Wählen Sie bei Bedarf **Daten transformieren**. Legen Sie PLZ, Hausnummer, Telefon und Mobil vor der automatischen Zahlenumwandlung als Text fest. Kontrollieren Sie etwa `01067` und internationale Rufnummern.
+3. Laden Sie die Daten und speichern Sie die Arbeitsmappe. Wählen Sie sie für einen Word-Serienbrief unter **Sendungen → Empfänger auswählen → Vorhandene Liste verwenden**. Ordnen Sie die Seriendruckfelder zu und prüfen Sie die Vorschau.
+
+Die Datei verwendet UTF-8 mit BOM, Semikolon und CRLF. Alle Zellen sind in doppelte Anführungszeichen eingeschlossen. Enthaltene Anführungszeichen werden verdoppelt. Zum Schutz vor Tabellenformeln setzt der Export vor Werte, die nach führendem Leerraum mit `=`, `+`, `-` oder `@` beginnen, ein Apostroph. Dieses kann auch vor einer Rufnummer mit Landesvorwahl sichtbar sein.
+
+## Eigene Druckvorlagen
+
+### Vorgabe und Auswahl
+
+Unter **Einstellungen → Etiketten-CSS** legt **CSS laden** die Vorgabe für die Druckseite und die Schätzung im Dashboard fest. **CSS-Template erzeugen** speichert eine vollständige Etikettenvorlage und setzt deren Pfad als Vorgabe. Ohne eigenen Pfad ist das Format 50 × 30 mm voreingestellt.
+
+Auf der Seite **Drucken** können Sie über **CSS hinzufügen** weitere Dateien verknüpfen. Vergeben Sie einen Namen, wählen Sie **Etiketten** oder **Adressliste** und bestätigen Sie mit **Hinzufügen**. Der Name muss eindeutig sein. Derselbe Pfad kann je Ausgabetyp nur einmal als zusätzliche Vorlage gespeichert werden. Die App merkt sich die Verknüpfungen. Beim Öffnen der Seite ist die Vorgabe ausgewählt.
+
+**Vorlage entfernen** entfernt die ausgewählte zusätzliche Verknüpfung. Die CSS-Datei auf dem Datenträger bleibt erhalten. Ist eine Datei leer oder unlesbar, erscheint auf der Druckseite eine Warnung. Wählen Sie eine andere Vorlage oder verknüpfen Sie die Datei erneut. Der CSV-Export ist unabhängig davon verfügbar.
+
+### Etiketten gestalten
+
+Eine Etiketten-CSS liefert das vollständige Layout. Erzeugen Sie zuerst ein Template und bearbeiten Sie eine Kopie. Die Ausgabe verwendet `.blatt` für eine Seite, `.zeile` für eine Etikettenreihe, `.etikett` für eine Adresse und `.feld` für eine Textzeile.
+
+| Variablen im Template | Bedeutung |
+| --- | --- |
+| `--page-width`, `--page-height` | Papierformat |
+| `--page-padding-top`, `--page-padding-right`, `--page-padding-bottom`, `--page-padding-left` | Seitenränder |
+| `--label-width`, `--label-height` | Größe eines Etiketts |
+| `--column-gap`, `--row-gap` | Abstand zwischen Spalten und Reihen |
+| `--label-padding-top`, `--label-padding-right`, `--label-padding-bottom`, `--label-padding-left` | Innenränder |
+| `--label-font-family`, `--label-font-size`, `--label-color` | Schrift und Farbe |
+
+Das Layoutskript misst ein Probeetikett und eine Zeile im Browser. Es berechnet Spalten und Zeilen anhand der verfügbaren Fläche und der Abstände. Lassen Sie die messbaren Größen auch am Bildschirm wirksam. Verwenden Sie `@media print` beispielsweise zum Ausblenden der Hilfslinien. Zu große Schriften und zu geringe Etikettenhöhen können Inhalte abschneiden.
+
+### Adresslisten gestalten
+
+Die Listen-CSS ergänzt die eingebaute Tabellengestaltung. Die Tabelle liegt in `main.adressliste`. Die Klassen `.empfaenger`, `.anschrift`, `.kontakt` und `.kategorie` gelten für Kopf- und Datenzellen. Dieses Beispiel verkleinert die Schrift und blendet die Kontaktspalte im Ausdruck und in der Vorschau aus.
+
+```css
+.adressliste table { font-size: 9pt; }
+.adressliste .kontakt { display: none; }
+.adressliste th { color: #222; }
 ```
 
-Ändern sich Name oder Firma eines bestehenden Datensatzes, kann sich dadurch auch der Dateiname ändern. Die App schreibt dann die neue Datei und versucht, die alte Datei zu entfernen. Wenn das Entfernen nicht gelingt, bleibt die alte Datei erhalten und die App zeigt eine Warnung.
+## Datenschutz und Sicherung
 
-### Adresse löschen
+Die App verarbeitet Adressen lokal und betreibt keinen eigenen Synchronisationsdienst. JSON, HTML, CSV und Einstellungen sind lesbare Dateien ohne anwendungseigene Verschlüsselung. Der gewählte Ordner kann seinerseits durch Windows, ein Netzwerk oder einen Cloud-Dienst synchronisiert werden. Die Zwischenablage kann auf weiteren Geräten verfügbar sein.
 
-Das Löschen entfernt die ausgewählte JSON-Datei endgültig. Vor dem Löschen fragt die App nach einer Bestätigung.
+Verwenden Sie nur vertrauenswürdige CSS-Dateien. Die Standardetiketten und die erzeugte CSS-Vorlage können die Schrift „The Girl Next Door“ über Google Fonts laden. Für einen Betrieb ohne externe Schriftabrufe verwenden Sie eine lokale Schrift und entfernen Sie externe Importe und Ressourcen aus eigenen Vorlagen.
 
-### Adresse kopieren
+### Sicherung und Wiederherstellung
 
-Die Kopierfunktion schreibt eine postalische Anschrift in die Zwischenablage. Payload-Felder und Notiz werden dabei nicht übernommen.
+1. Speichern Sie Ihre Entwürfe und schließen Sie die App. Kopieren Sie alle verwendeten Adressordner und separat bearbeiteten Einzeldateien.
+2. Sichern Sie auch `lopsta-rouwkaart-settings.json` aus dem Benutzerprofil und sämtliche verknüpften CSS-Dateien. Die Adressdateien allein enthalten keine vollständige Zuordnung der eigenen Kategorienamen und Schalterbeschriftungen.
+3. Bewahren Sie die Kopien zugriffsgeschützt und getrennt vom Arbeitsordner auf. Ein HTML- oder CSV-Export enthält nur einen Teil der Daten.
+4. Zum Wiederherstellen schließen Sie die App und sichern zunächst den Zielbestand. Kopieren Sie die Daten und Einstellungen an ihre jeweiligen Speicherorte. Prüfen Sie beim Start die Pfade. Wählen Sie verschobene Ordner und CSS-Dateien erneut aus.
+5. Kontrollieren Sie die Anzahl der Adressen, einzelne Zuordnungen und eine Druckvorschau. Testen Sie die Wiederherstellung zuerst mit einer Kopie.
 
-Beispiel für eine Firmenadresse:
+## Fehlerhilfe
 
-```text
-Lopsta GmbH
-Abteilung Karten
-Frau Dr. Anna Muster
-Hauptstrasse 12
-12345 Berlin
-```
+| Beobachtung | Vorgehen |
+| --- | --- |
+| Der Startdialog erscheint. | Prüfen Sie, ob der Standardordner existiert und das Laufwerk erreichbar ist. Wählen Sie einen lesbaren, beschreibbaren Ordner. |
+| Eine Adresse fehlt. | Prüfen Sie den aktiven Pfad, Suchtext und Dashboard-Filter. Laden Sie den Bestand neu und öffnen Sie „Fehlerhafte Dateien“. Unterordner werden nicht gelesen. |
+| Eine JSON-Datei wird abgewiesen. | Legen Sie eine Kopie an. Prüfen Sie die Syntax und die gemeldeten Felder anhand des Beispiels. Korrigieren Sie die Datei außerhalb der App und laden Sie sie erneut. |
+| Speichern schlägt fehl. | Prüfen Sie Nachname, Zielpfad, Schreibrechte und freien Speicher. Kontrollieren Sie vor dem Schließen, ob die Datei tatsächlich gespeichert wurde. |
+| Beim Umbenennen bleiben zwei Dateien erhalten. | Falls das Entfernen der Quelldatei fehlschlägt, meldet die App dies. Vergleichen Sie beide Dateien und sichern Sie sie vor dem Bereinigen. |
+| Die Druckauswahl ist leer. | Wählen Sie „Alle Kategorien“ und entfernen Sie die Häkchen. Prüfen Sie, ob der Bestand gültige Adressen enthält. |
+| Etiketten sind versetzt oder unvollständig. | Kontrollieren Sie das gewählte CSS, Papierformat, Druckränder, Skalierung und Zeilenhöhe. Prüfen Sie besonders lange gemeinsame Anschriften. |
+| Eine CSS-Datei fehlt. | Wählen Sie die Vorgabe in den Einstellungen erneut oder ersetzen Sie die zusätzliche Verknüpfung unter „Drucken“. |
+| Die Electron-Schnittstelle fehlt. | Starten Sie die Desktop-App. Eine im Browser geöffnete Vite-Seite hat keine Verbindung zum lokalen Electron-Hauptprozess. |
+| Der Entwicklungsserver kann nicht starten. | Prüfen Sie Node.js und ob Port 5173 bereits belegt ist. Beenden Sie gegebenenfalls eine laufende Entwicklungsinstanz. |
 
-### Einstellungen
+## Adressdateien
 
-In den Einstellungen werden zentrale Pfade verwaltet:
-
-- Standard-Adressordner,
-- Etiketten-CSS-Datei.
-
-Über die Einstellungen kann außerdem ein CSS-Template für Etiketten erzeugt werden. Dieses Template wird gespeichert und anschließend als aktive Etiketten-CSS-Datei hinterlegt.
-
-## Datenhaltung und Dateiformat
-
-### Grundprinzip
-
-Jede Adresse ist eine eigene JSON-Datei. Dadurch bleibt der Bestand transparent, einfach sicherbar und bei einzelnen defekten Dateien robust.
-
-Die App erwartet die Struktur aus `formate/json/adresse.template.json`.
-
-### JSON-Struktur
+Jede UTF-8-Datei enthält genau ein JSON-Objekt. Ein gültiges Beispiel mit den Standardfeldern folgt hier. Eine leere ID wird beim Speichern durch die App ergänzt.
 
 ```json
 {
   "ID": "",
   "NAME": {
-    "ANREDE": "",
-    "NACHNAME": "",
-    "VORNAME": "",
-    "TITEL": ""
+    "ANREDE": "Frau",
+    "TITEL": "Dr.",
+    "VORNAME": "Anna",
+    "NACHNAME": "Müller"
   },
   "KONTAKT": {
     "FIRMA": "",
     "FIRMA-ZUSATZ": "",
-    "STRASSE": "",
-    "HAUSNUMMER": "",
-    "POSTLEITZAHL": "",
-    "ORT": "",
+    "STRASSE": "Musterstraße",
+    "HAUSNUMMER": "12 a",
+    "POSTLEITZAHL": "01067",
+    "ORT": "Dresden",
     "TELEFON": "",
     "MOBILE": "",
-    "EMAIL": ""
+    "EMAIL": "anna@example.org"
   },
   "PAYLOAD": {
-    "KATEGORIE": 0,
+    "KATEGORIE": 1,
     "INFO": true,
     "BEERDIGUNG": false,
-    "TRAUERFEIER": false
+    "TRAUERFEIER": true
   },
-  "NOTIZ": ""
+  "NOTIZ": "Beispieldatensatz"
 }
 ```
 
-### Feldbedeutung
+### Prüfung beim Lesen und Schreiben
 
-| Feld | Bedeutung |
+Die Anwendung verwendet `checkAddress` in [electron/addressStore.cjs](electron/addressStore.cjs). Die [JSON-Vorlage](formate/json/adresse.template.json) liefert die Feldnamen für Name und Kontakt. Sie ist eine leere Eingabevorlage und muss vor dem Laden als Adresse mindestens einen Nachnamen enthalten. Ein separater JSON-Linter ist nicht Teil des Projekts.
+
+- `NAME`, `KONTAKT` und `PAYLOAD` müssen Objekte sein. Arrays und `null` sind unzulässig.
+- `NAME.NACHNAME` muss nach Entfernen von Leerraum am Rand Text enthalten. Bekannte Namens- und Kontaktfelder sowie `ID` und `NOTIZ` sind Zeichenketten. Fehlende Textfelder werden beim Lesen intern mit leeren Zeichenketten ergänzt. Zahlen in PLZ oder Hausnummer müssen in Anführungszeichen stehen.
+- `PAYLOAD.KATEGORIE` ist eine nichtnegative, in JavaScript sicher darstellbare ganze Zahl. Die Kategorie muss nicht in den lokalen Einstellungen bekannt sein.
+- Alle weiteren Schlüssel von `PAYLOAD` müssen einen nicht leeren Namen und einen booleschen Wert haben. Zulässig sind `true` und `false` ohne Anführungszeichen. Die Standardschlüssel heißen `INFO`, `BEERDIGUNG` und `TRAUERFEIER`. Eigene Schalter tragen den Präfix `FLAG_` und eine UUID.
+- Die Dateiprüfung entscheidet über die Aufnahme in den Bestand. Die zusätzlichen Plausibilitätsregeln im Formular liefern Hinweise. Ungültige Dateien werden einzeln mit Pfad, Dateiname, Fehlercode und Meldung erfasst.
+
+### Identität und Dateiname
+
+Die App erzeugt IDs aus fünf zufälligen Segmenten der Längen 8, 4, 4, 4 und 12, getrennt durch Bindestriche und eingerahmt von `X`. Das Alphabet lautet `lopsta0123456789`. Vorhandene nicht leere IDs bleiben beim Speichern erhalten. Die Dateiprüfung verlangt weder ein bestimmtes ID-Muster noch globale Eindeutigkeit. Die Auswahl im Formular erfolgt über den Dateipfad.
+
+Für den Dateinamen normalisiert die App den Nachnamen und ergänzt, falls verfügbar, den Vornamen, sonst die Firma. Aus „Anna Müller“ wird `mueller__anna.json`. Ohne Zusatz entsteht `mueller.json`. Die Normalisierung wandelt Großbuchstaben in Kleinbuchstaben, Umlaute in `ae`, `oe` oder `ue`, ß in `ss` und Leerraum in Unterstriche um. Sie entfernt kombinierende Akzente und Zeichen außerhalb von `a–z`, `0–9` und Unterstrich. Eine leere normalisierte Nachnamenskomponente wird zu `adresse`. Reservierte Windows-Gerätenamen ohne Zusatz erhalten einen führenden Unterstrich.
+
+Bei Namenskollisionen sucht die App freie Varianten mit `__2`, `__3` und weiteren Nummern. Sie darf den bisherigen Pfad des bearbeiteten Eintrags wiederverwenden. Vor dem Schreiben prüft sie die Daten. Sie schreibt die Zieldatei direkt und entfernt bei einem Pfadwechsel anschließend die Quelldatei. Danach liest sie das Ziel zur Kontrolle ein. Der Vorgang ist nicht atomar. Eine externe Sicherung bleibt erforderlich.
+
+## Einstellungen
+
+Electron legt `lopsta-rouwkaart-settings.json` unter `app.getPath('userData')` ab. Der übliche Windows-Pfad ist `%APPDATA%\lopsta-rouwkaart\lopsta-rouwkaart-settings.json`. Installationen mit demselben App-Namen können dieses Profil gemeinsam verwenden. Ein separater Projektordner trennt die Datenprofile nicht automatisch.
+
+| Schlüssel | Bedeutung |
 | --- | --- |
-| `ID` | Fachliche eindeutige Kennung im Lopsta-Format. |
-| `NAME.ANREDE` | Auswahl für Herr, Frau, Familie, Eheleute, Firma oder ohne. |
-| `NAME.NACHNAME` | Pflichtfeld und Bestandteil des Dateinamens. |
-| `NAME.VORNAME` | Optionaler Vorname. |
-| `NAME.TITEL` | Optionaler Titel für Anschrift und Etikett. |
-| `KONTAKT.FIRMA` | Firma oder Organisation; macht den Datensatz zur Firmenadresse. |
-| `KONTAKT.FIRMA-ZUSATZ` | Optionaler Zusatz für Firmenanschriften. |
-| `KONTAKT.STRASSE` | Optionale Angabe für die Straßenzeile. |
-| `KONTAKT.HAUSNUMMER` | Optionaler Teil der Straßenzeile. |
-| `KONTAKT.POSTLEITZAHL` | Optionale Angabe für die Ortszeile. |
-| `KONTAKT.ORT` | Optionale Angabe für die Ortszeile. |
-| `KONTAKT.TELEFON` | Optionaler Such- und Kontaktwert. |
-| `KONTAKT.MOBILE` | Optionaler Kontaktwert. |
-| `KONTAKT.EMAIL` | Optionaler Such- und Kontaktwert. |
-| `PAYLOAD.KATEGORIE` | Fachliche Gruppierung für Übersicht und Etikettenfilter. |
-| `PAYLOAD.INFO` | Markierung für Informationsversand. |
-| `PAYLOAD.BEERDIGUNG` | Markierung für Beerdigungsbezug. |
-| `PAYLOAD.TRAUERFEIER` | Markierung für Trauerfeierbezug. |
-| `NOTIZ` | Interne Notiz; wird nicht auf Etiketten ausgegeben. |
+| `addressDirectory` | Standardordner beim Start |
+| `labelCssPath` | Dateipfad der voreingestellten Etiketten-CSS |
+| `hintMode` | `always`, `auto` oder `never`. Ohne Angabe gilt `auto`. |
+| `payloadConfig.categories` | Liste aus numerischem `value`, `label` und optionalem `hidden` |
+| `payloadConfig.switches` | Liste aus textlichem `value`, `label` und optionalem `hidden` |
+| `printStyles` | Zusätzliche Verknüpfungen mit `name`, `path` und `kind`. Der Typ ist `labels` oder `list`. |
 
-### UID-Format
+Ohne eigene Konfiguration gelten die Vorgaben aus [src/shared/payload.ts](src/shared/payload.ts). Die Einstellungen speichern Pfade und Beschriftungen. Sie enthalten keine Kopien der verknüpften Dateien. Bei fehlender oder nicht lesbarer Einstellungsdatei startet die App mit leeren Pfaden. Sicherungen sollten vor dem Festlegen eines neuen Ordners geprüft werden.
 
-Neue Adressen erhalten eine ID nach diesem Muster:
+## Entwicklung und Tests
 
-```text
-Xxxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxxX
-```
+### Voraussetzungen und Start
 
-Die Zeichen innerhalb der Segmente stammen aus:
+Verwenden Sie für die Windows-Entwicklung Node.js 24 LTS mit npm und eine lokale Arbeitskopie des Projekts. Das im Lockfile festgelegte Electron-Paket verlangt mindestens Node.js 22.12.0. Öffnen Sie PowerShell im Projektverzeichnis mit `package.json`. Für die Installation ist der Download von npm-Paketen und der Electron-Laufzeit erforderlich.
 
-```text
-lopsta0123456789
-```
-
-Die ID ist die fachliche Identität eines Datensatzes. Der Dateiname ist nur die technische Ablageform.
-
-### Dateinamen-Normalisierung
-
-Dateinamen werden automatisch normalisiert:
-
-- Kleinschreibung,
-- Umlaute als `ae`, `oe`, `ue`, `ss`,
-- Leerzeichen als Unterstrich,
-- Entfernung von Sonderzeichen,
-- Zusammenfassung mehrfacher Unterstriche,
-- Entfernung führender und abschließender Unterstriche.
-
-## Etiketten, Druck und HTML-Export
-
-### Etikettenseite
-
-Die Seite `Drucken` erzeugt aus den geladenen gültigen Adressen eine HTML-basierte Druckausgabe.
-
-Ohne Filter werden alle gültigen Adressen ausgegeben. Die Auswahl kann eingeschränkt werden nach:
-
-- Kategorie,
-- aktiven Schaltern (standardmäßig `INFO`, `BEERDIGUNG` und `TRAUERFEIER`).
-
-Die Filter sind kombinierbar. Dadurch lassen sich zum Beispiel nur Familienadressen mit Markierung `TRAUERFEIER` ausgeben.
-
-### Druckvorlagen
-
-Auf der Seite **Drucken** stehen die bisherigen Etiketten (50 × 30 mm), größere Etiketten (90 × 34 mm) und eine A4-Adressliste zur Auswahl. Eine in den Einstellungen hinterlegte Etiketten-CSS bleibt die Vorgabe beim Öffnen und für die Bogenberechnung im Dashboard. Die Filter bleiben beim Wechsel der Druckvorlage erhalten.
-
-**CSS hinzufügen** öffnet eine lokale Datei. Vergeben Sie einen Namen und wählen Sie den Typ. Die App speichert die Verknüpfungen in den Einstellungen. **Vorlage entfernen** löscht nur die Verknüpfung. Bei nicht lesbaren Vorlagen wählen Sie eine andere Vorlage oder verknüpfen die verschobene Datei neu.
-
-- Etiketten verwenden eine vollständige CSS-Datei mit den Klassen `.blatt`, `.zeile`, `.etikett` und `.feld`. In den Einstellungen lässt sich eine Vorlage erzeugen.
-- Für Listen ergänzt das eigene CSS die Grundgestaltung von `.adressliste` mit einer Tabelle. Die Spalten heißen `.empfaenger`, `.anschrift`, `.kontakt` und `.kategorie`. Zum Beispiel blendet `.kontakt { display: none; }` die Kontaktspalte im Ausdruck aus. Ausgeblendete Spalten bleiben im HTML-Quelltext enthalten.
-- Verwenden Sie nur vertrauenswürdige CSS-Dateien. Externe Ressourcen wie Webfonts benötigen gegebenenfalls Internetzugang.
-
-### CSV für Excel und Word
-
-**CSV speichern** exportiert alle gefilterten Adressen unabhängig vom Layout als UTF-8 mit BOM, Semikolon und einer Kopfzeile. Enthalten sind Name und Anschrift in Einzelfeldern, Firma, Kontaktdaten, Kategoriename und aktive Schalter mit Ja/Nein. Interne Notizen und IDs bleiben lokal. Bei „ohne“ bleibt die Anredespalte leer. Potenzielle Tabellenformeln erhalten ein führendes Apostroph.
-
-In Excel über **Daten → Aus Text/CSV** importieren und vor dem Laden PLZ, Hausnummer sowie Telefonnummern ausdrücklich als Text festlegen. So bleiben führende Nullen erhalten. Für einen Word-Serienbrief kann die importierte Excel-Arbeitsmappe als Empfängerliste verwendet werden.
-
-### Vorschau
-
-Die Vorschau wird in einem `iframe` über `srcDoc` gerendert. Vorschau, Druck und gespeicherte HTML-Datei verwenden denselben generierten HTML-Inhalt.
-
-### Druck
-
-Beim Drucken öffnet der Main-Prozess ein verstecktes Electron-Fenster, lädt den erzeugten HTML-Inhalt als Data-URL und startet den nativen Druckdialog.
-
-### HTML-Export
-
-Der HTML-Export schreibt eine eigenständige Datei. Der vorgeschlagene Dateiname enthält das Datum:
-
-```text
-lopsta-rouwkaart-etiketten-YYYY-MM-DD.html
-```
-
-Die exportierte Datei enthält:
-
-- HTML-Gerüst,
-- eingebettete CSS-Regeln,
-- eingebettete Adressdaten als JSON,
-- JavaScript zur Verteilung der Etiketten auf Zeilen und Seiten.
-
-### Etiketten-CSS
-
-Die Etikettengeometrie wird über CSS Custom Properties gesteuert:
-
-| Variable | Zweck |
-| --- | --- |
-| `--page-width` | Seitenbreite, zum Beispiel DIN A4. |
-| `--page-height` | Seitenhöhe. |
-| `--page-padding-top` | Oberer Seitenrand. |
-| `--page-padding-right` | Rechter Seitenrand. |
-| `--page-padding-bottom` | Unterer Seitenrand. |
-| `--page-padding-left` | Linker Seitenrand. |
-| `--label-width` | Etikettenbreite. |
-| `--label-height` | Etikettenhöhe. |
-| `--column-gap` | Abstand zwischen Etiketten-Spalten. |
-| `--row-gap` | Abstand zwischen Etiketten-Zeilen. |
-| `--label-padding-top` | Innenabstand oben im Etikett. |
-| `--label-padding-right` | Innenabstand rechts im Etikett. |
-| `--label-padding-bottom` | Innenabstand unten im Etikett. |
-| `--label-padding-left` | Innenabstand links im Etikett. |
-| `--label-font-family` | Schriftfamilie. |
-| `--label-font-size` | Schriftgröße. |
-| `--label-color` | Schriftfarbe. |
-
-Die Generatorlogik misst die gerenderten Größen im DOM und verteilt Etiketten entsprechend auf Zeilen und Seiten. Dadurch sind Vorschau und Export nicht auf eine fest verdrahtete Etikettenanzahl begrenzt.
-
-## Technischer Aufbau
-
-### Laufzeitarchitektur
-
-Die Anwendung besteht aus drei Schichten:
-
-1. Electron Main Process
-2. Electron Preload Bridge
-3. React Renderer
-
-Der Renderer hat keinen direkten Zugriff auf Node.js oder das Dateisystem. Dateizugriffe und native Dialoge laufen über IPC-Kanäle im Main-Prozess.
-
-### Electron Main Process
-
-Datei: `electron/main.cjs`
-
-Aufgaben:
-
-- Erzeugen des Hauptfensters,
-- Setzen von Fenstergröße, Icon und Anwendungstitel,
-- Laden des Vite-Dev-Servers im Entwicklungsmodus,
-- Laden von `dist/renderer/index.html` im Produktionsmodus,
-- Speichern und Lesen der App-Einstellungen,
-- Öffnen nativer Datei- und Ordnerdialoge,
-- Laden, Speichern und Löschen von Adressdateien,
-- Lesen von CSS-Textdateien,
-- Speichern von Etiketten-HTML,
-- Drucken von Etiketten-HTML,
-- Erzeugen eines Etiketten-CSS-Templates,
-- Beenden der Anwendung.
-
-Das Browserfenster ist gehärtet konfiguriert:
-
-- `contextIsolation: true`,
-- `nodeIntegration: false`,
-- `sandbox: true`,
-- kein sichtbares Anwendungsmenü.
-
-### Preload Bridge
-
-Datei: `electron/preload.cjs`
-
-Die Preload Bridge stellt im Renderer `window.lopsta` bereit. Sie validiert, ob IPC-Antworten dem erwarteten Ergebnisformat entsprechen.
-
-Bereitgestellte Methoden:
-
-- `getSettings`,
-- `updateSettings`,
-- `chooseAddressDirectory`,
-- `chooseAddressFile`,
-- `chooseLabelCss`,
-- `loadAddressDirectory`,
-- `loadAddressFile`,
-- `saveAddress`,
-- `deleteAddress`,
-- `readFileText`,
-- `saveHtmlFile`,
-- `printHtml`,
-- `generateLabelCss`,
-- `closeApp`.
-
-### IPC-Ergebnisformat
-
-Datei: `electron/ipcResults.cjs`
-
-IPC-Antworten werden einheitlich modelliert:
-
-```ts
-type IpcSuccess<T> = {
-  ok: true;
-  data: T;
-  canceled: false;
-};
-
-type IpcFailure = {
-  ok: false;
-  canceled: boolean;
-  error: {
-    code: string;
-    message: string;
-    severity: 'info' | 'warning' | 'error' | 'critical';
-    details?: string;
-    path?: string;
-  };
-};
-```
-
-Benutzerabbrüche werden als nichtkritische Fehler mit `canceled: true` modelliert. Unerwartete Ausnahmen werden in strukturierte Fehlerobjekte umgewandelt, ohne Stacktraces an den Renderer zu geben.
-
-### Dateispeicher
-
-Datei: `electron/addressStore.cjs`
-
-Der Dateispeicher ist für diese Aufgaben zuständig:
-
-- UID-Erzeugung,
-- Dateinamen-Normalisierung,
-- Ableitung eindeutiger JSON-Dateinamen,
-- Laden eines Ordners,
-- Laden einer einzelnen Datei,
-- Validierung der groben JSON-Adressstruktur,
-- Speichern eines Datensatzes,
-- Entfernen alter Dateien bei Dateinamenänderung,
-- Löschen ausgewählter Dateien.
-
-Ungültige JSON-Dateien werden als Fehlerobjekte zurückgegeben. Sie verhindern nicht, dass gültige Dateien desselben Ordners geladen werden.
-
-### React Renderer
-
-Der Renderer liegt unter `src/renderer`.
-
-Wichtige Bestandteile:
-
-| Datei | Aufgabe |
-| --- | --- |
-| `src/renderer/main.tsx` | Einstiegspunkt des React Renderers. |
-| `src/renderer/App.tsx` | Router-Konfiguration und Initialdatenladung. |
-| `src/renderer/components/AppShell.tsx` | Layout, Snackbar, Fehlerdialog, Seitenrahmen. |
-| `src/renderer/components/LopstaMenu.tsx` | Linkes Symbolmenü mit Navigation und Aktionen. |
-| `src/renderer/pages/HomePage.tsx` | Startseite, Hilfe, Lizenzhinweis. |
-| `src/renderer/pages/DashboardPage.tsx` | Statistik und Datenfehler. |
-| `src/renderer/pages/EditPage.tsx` | Adressliste und Formular. |
-| `src/renderer/pages/LabelsPage.tsx` | Filter, Vorschau, Druck, HTML-Export. |
-| `src/renderer/pages/SettingsPage.tsx` | Adressordner und Etiketten-CSS. |
-| `src/renderer/services/lopstaApi.ts` | Zugriff auf die Preload Bridge. |
-| `src/renderer/services/labelGenerator.ts` | Erzeugung der Etiketten-HTML-Datei. |
-| `src/renderer/features/addressesSlice.ts` | Redux Toolkit Slice für Adressen, Einstellungen und Fehlerzustände. |
-
-### Routing
-
-Die App verwendet `createHashRouter` aus React Router. Die Routen sind:
-
-| Route | Seite |
-| --- | --- |
-| `/` | Home |
-| `/dashboard` | Dashboard |
-| `/edit` | Bearbeiten |
-| `/labels` | Etiketten |
-| `/settings` | Einstellungen |
-
-Unbekannte Routen leiten zurück auf `/`.
-
-### Redux-Zustand
-
-Der zentrale Slice `addressesSlice` verwaltet:
-
-- Einstellungen,
-- aktive Datenquelle,
-- geladene Adressen,
-- fehlerhafte Dateien,
-- ausgewählten Datensatz,
-- aktuellen Entwurf,
-- ursprünglichen Entwurfszustand zur Dirty-Erkennung,
-- Suche,
-- Lade- und Speicherstatus,
-- Benutzerhinweise,
-- aktuellen strukturierten Fehler.
-
-Asynchrone Operationen werden über `createAsyncThunk` umgesetzt. Dazu gehören:
-
-- Initialdaten laden,
-- Erstordner wählen,
-- Ordner öffnen,
-- Datei öffnen,
-- Quelle aktualisieren,
-- Entwurf speichern,
-- ausgewählten Datensatz löschen,
-- Einstellungen aktualisieren,
-- Etiketten-CSS wählen,
-- Etiketten-CSS erzeugen.
-
-### Gemeinsames Datenmodell
-
-Datei: `src/shared/address.ts`
-
-Dieses Modul bündelt:
-
-- TypeScript-Typen für Adressen,
-- leeren Standarddatensatz,
-- UID-Erzeugung im Renderer,
-- Dateinamen-Normalisierung im Renderer,
-- Pflichtfeldvalidierung,
-- Kategorieoptionen,
-- Formatierung für Etiketten,
-- Formatierung für Zwischenablage.
-
-Die Validierungslogik wird in der UI vor dem Speichern verwendet. Die Dateispeicherlogik im Main-Prozess prüft zusätzlich technische Speicherbedingungen.
-
-### UI-Technologien
-
-Die Oberfläche nutzt:
-
-- React,
-- MUI Material UI,
-- Iconify-Icons,
-- eigenes MUI Theme unter `src/renderer/styles/theme.ts`,
-- globale CSS-Regeln unter `src/renderer/styles/global.css`.
-
-Die primäre Markenfarbe ist:
-
-```text
-#ba020e
-```
-
-## Projektstruktur
-
-```text
-.
-├── assets/
-│   ├── Lizenz__001.md
-│   ├── lopsta.ico
-│   ├── moleskin__001.png
-│   └── squirell__spalshscreen.gif
-├── docs/
-│   ├── concepts/
-│   └── project-state/
-├── electron/
-│   ├── addressStore.cjs
-│   ├── ipcResults.cjs
-│   ├── main.cjs
-│   └── preload.cjs
-├── formate/
-│   ├── html/
-│   └── json/
-├── src/
-│   ├── renderer/
-│   ├── shared/
-│   └── tests/
-├── forge.config.cjs
-├── index.html
-├── package.json
-├── tsconfig.json
-└── vite.config.ts
-```
-
-### Wichtige Verzeichnisse
-
-| Pfad | Inhalt |
-| --- | --- |
-| `assets/` | Icons, Bilder, Splashscreen und Lizenzvorlage. |
-| `docs/concepts/` | Fachkonzepte und Umsetzungsnotizen. |
-| `electron/` | Electron Main Process, Preload Bridge und lokale Dateilogik. |
-| `formate/json/` | JSON-Template für Adressdateien. |
-| `formate/html/` | HTML-/CSS-Ausgangsformat für Etiketten. |
-| `src/renderer/` | React-Oberfläche. |
-| `src/shared/` | Gemeinsames Adressmodell und Formatierungslogik. |
-| `src/tests/` | Vitest-Tests für Modell, Store, IPC und Electron Bridge. |
-| `dist/renderer/` | Build-Ausgabe des Vite-Renderers. |
-| `out/` | Electron-Forge-Package- und Installer-Ausgabe. |
-
-## Installation und Entwicklung
-
-### Voraussetzungen
-
-Für Entwicklung und Build werden benötigt:
-
-- Node.js,
-- npm,
-- Windows als primäre Zielplattform für Installer und App-Ausgabe.
-
-Die App ist als Windows-Desktop-Anwendung konzipiert. Andere Plattformen sind im aktuellen Projektstand nicht das Distributionsziel.
-
-### Abhängigkeiten installieren
-
-```bash
-npm install
-```
-
-### Entwicklungsmodus starten
-
-```bash
+```powershell
+node --version
+npm --version
+npm ci
 npm run dev
 ```
 
-Dieser Befehl startet:
+`npm ci` installiert die Abhängigkeiten aus `package-lock.json` und ersetzt einen vorhandenen `node_modules`-Ordner. `npm run dev` startet Vite auf `127.0.0.1:5173` und nach dessen Bereitschaft Electron. Das Terminal bleibt während der Entwicklung geöffnet. Beenden Sie die laufenden Prozesse mit Strg+C. `npm start` ist ein Alias für `npm run dev`.
 
-1. den Vite-Dev-Server auf `127.0.0.1:5173`,
-2. Electron mit `VITE_DEV_SERVER_URL=http://127.0.0.1:5173`.
+### Befehle
 
-Alternativ:
-
-```bash
-npm start
-```
-
-### Renderer-Build erstellen
-
-```bash
-npm run build
-```
-
-Der Renderer wird nach `dist/renderer` gebaut.
-
-### Vite-Preview starten
-
-```bash
-npm run preview
-```
-
-Wichtig: Die reine Browser-Preview ist nicht die vollständige Desktop-App. Ohne Electron Preload Bridge ist `window.lopsta` nicht verfügbar. Für vollständige Dateidialoge, Speichern, Drucken und App-Schließen muss die App als Electron-Anwendung gestartet werden.
-
-## Build, Packaging und Auslieferung
-
-### Paket bauen
-
-```bash
-npm run package
-```
-
-Dieser Befehl baut zuerst den Renderer und erstellt anschließend ein Electron-Forge-Package.
-
-### Installer erstellen
-
-```bash
-npm run make
-```
-
-Dieser Befehl baut zuerst den Renderer und erzeugt anschließend über Electron Forge einen Windows-Installer mit Squirrel.
-
-Die Forge-Konfiguration liegt in `forge.config.cjs`.
-
-Wichtige Einstellungen:
-
-- App-Name: `lopsta-rouwkaart`,
-- Executable: `lopsta-rouwkaart`,
-- ASAR-Paketierung aktiviert,
-- Icon: `assets/lopsta.ico`,
-- Squirrel-Installer: `lopsta-rouwkaartSetup.exe`,
-- Splashscreen: `assets/squirell__spalshscreen.gif`.
-
-## Tests und Qualitätssicherung
-
-### Tests ausführen
-
-```bash
-npm test
-```
-
-Das Projekt verwendet Vitest.
-
-### Testbereiche
-
-| Datei | Prüfumfang |
+| Befehl | Zweck |
 | --- | --- |
-| `src/tests/address.test.ts` | Dateinamen-Normalisierung, Pflichtfeldvalidierung, Zwischenablageformat. |
-| `src/tests/addressStore.test.ts` | Ordnerladen, ungültige JSON-Dateien, Speichern, UID-Erzeugung, Löschen. |
-| `src/tests/addressesSlice.test.ts` | Redux-Fehlerpfade, Initialladen, Abbruchbehandlung, Bridge-Ausfälle, Speichern und Löschen. |
-| `src/tests/ipcResults.test.ts` | Einheitliches IPC-Ergebnisformat, Fehlernormalisierung, Abbruchmodell. |
-| `src/tests/electronBridgeSmoke.test.ts` | Smoke-Test der echten sandboxed Electron Preload Bridge. |
+| `npx tsc --noEmit` | TypeScript separat prüfen |
+| `npm test` | Vitest einschließlich Electron-Integrationstest ausführen |
+| `npm run build` | Renderer mit Vite nach `dist/renderer/` bauen |
+| `npx electron .` | Gebauten Stand ohne Entwicklungsserver öffnen, sofern `VITE_DEV_SERVER_URL` nicht gesetzt ist |
+| `npm run preview` | Renderer-Build im Browser bereitstellen. Electron-Funktionen erfordern den Desktop-Prozess. |
+| `npm run package` | Renderer bauen und die App über Electron Forge paketieren |
+| `npm run make` | Renderer bauen, App paketieren und die konfigurierten Installationsartefakte erzeugen |
 
-### Manuelle Prüfungen
+### Qualitätssicherung
 
-Für Änderungen an der App sollten zusätzlich manuell geprüft werden:
+Die Tests in [src/tests](src/tests) prüfen Adresslogik, Dateispeicher, konfigurierbare Felder, Dashboard-Gruppen, Exportformate, Redux und IPC-Ergebnisse. Der Integrationstest startet einen echten Electron-Prozess und kontrolliert die Methoden der Preload-Schnittstelle. Er benötigt eine funktionierende grafische Laufzeitumgebung mit den erforderlichen Systembibliotheken und Sandbox-Berechtigungen.
 
-- erster Start ohne gespeicherten Adressordner,
-- Laden eines leeren Ordners,
-- Laden eines Ordners mit gültigen und defekten JSON-Dateien,
-- Anlegen und Speichern einer Personenadresse,
-- Anlegen und Speichern einer Firmenadresse ohne Vorname,
-- Dateinamenänderung nach Änderung von Name oder Firma,
-- Suchfunktion,
-- Löschbestätigung,
-- Etikettenfilter,
-- HTML-Export,
-- Druckdialog,
-- CSS-Template-Erzeugung,
-- Verhalten bei fehlender oder ungültiger Etiketten-CSS-Datei.
+Für einen manuellen Funktionstest verwenden Sie einen getrennten Testbestand.
 
-## Sicherheit und Datenschutz
+1. Speichern Sie einen Nachnamen, ergänzen Sie die Adresse nach erneutem Laden und kontrollieren Sie ID und Dateiname. Testen Sie auch eine zweite gleichnamige Person.
+2. Lassen Sie den Nachnamen leer, versuchen Sie zu speichern, korrigieren Sie das Feld und wechseln Sie den Datensatz. Prüfen Sie auch „Abbrechen“ und „Verwerfen“.
+3. Legen Sie eine eigene Kategorie und einen Schalter an. Speichern Sie eine Zuordnung, benennen Sie beide um und kontrollieren Sie sie nach dem Neustart.
+4. Prüfen Sie die Dashboard-Zahlen mit einer unvollständigen Adresse und einer ungültigen JSON-Datei. Korrigieren Sie einen Eintrag und laden Sie den Ordner neu.
+5. Vergleichen Sie die gefilterte Trefferzahl mit Vorschau, HTML und CSV. Testen Sie eine eigene CSS-Datei, eine mehrseitige Liste und einen Probeausdruck auf dem Zielgerät.
 
-### Lokaler Betrieb
+## Architektur
 
-Die App speichert Adressdaten lokal. Es gibt keine eingebaute Übertragung an einen Server.
+| Bereich | Verantwortung |
+| --- | --- |
+| [electron/main.cjs](electron/main.cjs) | Fenster, Betriebssystemdialoge, Einstellungen, Dateizugriff, Ausgabe und IPC-Handler |
+| [electron/preload.cjs](electron/preload.cjs) | Stellt die definierten Methoden über `window.lopsta` bereit und prüft das Antwortformat |
+| [electron/ipcResults.cjs](electron/ipcResults.cjs) | Fehlercodes, Schweregrade und Ergebnisse für Erfolg, Abbruch oder Fehler |
+| [electron/addressStore.cjs](electron/addressStore.cjs) | Dateinamen, Prüfung, Lesen, Schreiben und Löschen von Adressdateien |
+| [src/renderer/App.tsx](src/renderer/App.tsx) | React-Router mit Hash-Navigation, Startdaten und Dialog zur Ordnerwahl |
+| [src/renderer/features/addressesSlice.ts](src/renderer/features/addressesSlice.ts) | Redux Toolkit für Bestand, Quelle, Entwurf, Suche, Einstellungen, Meldungen und asynchrone Aktionen |
+| [src/renderer/components](src/renderer/components) | Seitenrahmen, Navigation, Bestätigungen, Konfiguration und Ersteinrichtung |
+| [src/renderer/pages](src/renderer/pages) | Home (`/`), Dashboard (`/dashboard`), Bearbeiten (`/edit`), Drucken (`/labels`) und Einstellungen (`/settings`) |
+| [src/renderer/services](src/renderer/services) | Schnittstellenprüfung, Etiketten-HTML, Layoutmessung, Adresslisten und CSV |
+| [src/shared](src/shared) | Adressmodell, Hinweise, Ausgabezeilen, Kategorien, Schalter, Filter und Dashboard-Gruppen |
+| [formate](formate) | JSON-Feldvorlage und HTML-/CSS-Beispiele. Den Druckinhalt erzeugen die Renderer-Dienste. |
 
-Die wichtigsten lokalen Speicherorte sind:
+Das Hauptfenster startet mit 1000 × 800 Pixeln als Mindestgröße. Die Oberfläche verwendet React, TypeScript, Material UI, Emotion und lokal definierte Iconify-Symbole. Der Hauptprozess öffnet im Entwicklungsmodus die in `VITE_DEV_SERVER_URL` angegebene URL und lädt sonst `dist/renderer/index.html`. Setzen Sie diese Variable ausschließlich für einen vertrauenswürdigen lokalen Entwicklungsserver.
 
-- der vom Benutzer gewählte Adressordner,
-- die Electron-UserData-Einstellungen mit `lopsta-rouwkaart-settings.json`,
-- exportierte HTML-Dateien,
-- erzeugte Etiketten-CSS-Dateien.
+Das Hauptfenster verwendet `contextIsolation: true`, `nodeIntegration: false` und `sandbox: true`. Der Renderer greift über die Preload-Schnittstelle auf die IPC-Handler zu. Die Schnittstelle deckt Einstellungen, Dateiauswahl, Adressoperationen, das Lesen von CSS, HTML- und CSV-Ausgabe, Druck, Vorlagenerzeugung und Schließen ab. Erfolgsantworten enthalten `ok: true` und `data`. Bei Fehlern enthält `error` mindestens Code und Meldung. `canceled: true` kennzeichnet einen Abbruch.
 
-### Electron-Härtung
+Das Dashboard ermittelt die Bogenkapazität in einem isolierten Messrahmen. Die Druckseite rendert die generierte Ausgabe in einem `iframe` mit `srcDoc`. Der Hauptprozess lädt dasselbe HTML als Daten-URL in ein verborgenes Fenster und öffnet über `webContents.print` den Systemdruckdialog.
 
-Das Hauptfenster verwendet:
+## Windows-Pakete
 
-- isolierten Kontext,
-- deaktivierte Node-Integration im Renderer,
-- Sandbox-Modus,
-- explizite Preload Bridge,
-- strukturierte IPC-Antworten.
+Die [Forge-Konfiguration](forge.config.cjs) verwendet ASAR und den Squirrel-Maker für Windows. Das Verzeichnis `assets/` ist in [.gitignore](.gitignore) ausgeschlossen. Stellen Sie lokal benötigte Dateien vor dem Build im Projektstamm bereit.
 
-Der Renderer ruft Dateisystem- und Dialogfunktionen nicht direkt auf, sondern ausschließlich über die in `window.lopsta` freigegebenen Methoden.
+| Pfad | Verwendung |
+| --- | --- |
+| `assets/moleskin__001.png` | Optionales Bild auf Home. Ohne Datei entfällt das Bild. |
+| `assets/Lizenz__001.md` | Lokaler Lizenztext für Home. Ohne Datei erscheint ein Hinweis. |
+| `assets/lopsta.ico` | Fenster-, Programm- und Setup-Symbol |
+| `assets/squirell__spalshscreen.gif` | Squirrel-Ladebild. Die Schreibweise muss exakt der Forge-Konfiguration entsprechen. |
 
-### Umgang mit Adressdaten
+Für den Windows-Installer müssen die in Forge referenzierten Bilddateien vorhanden sein. Erstellen Sie das Paket auf dem Windows-Zielsystem mit `npm run package` oder direkt den Installer mit `npm run make`. Die Ausgabe liegt unter `out/`, bei Windows x64 üblicherweise unter `out/make/squirrel.windows/x64/`. Die Setup-Datei heißt `lopsta-rouwkaartSetup.exe`.
 
-Adressdaten können sensible personenbezogene Informationen enthalten. Benutzerinnen und Benutzer sollten:
+Prüfen Sie vor der Weitergabe das Paket auf enthaltene Dateien. Verwahren Sie private Adressen, eigene Exporte und Sicherungen außerhalb des Projektordners. Testen Sie Installation, ersten Start, Dateizugriff, Druck und Deinstallation mit Testdaten.
 
-- den Adressordner bewusst wählen,
-- den Ordner regelmäßig sichern,
-- Sicherungen vor unbefugtem Zugriff schützen,
-- exportierte HTML-Dateien wie Adressdaten behandeln,
-- vor Weitergabe von HTML-Exporten prüfen, welche Adressen enthalten sind,
-- defekte oder alte JSON-Dateien nicht ungeprüft weiterverwenden.
+## Lizenz und Eigenverantwortung
 
-## Lizenzhinweis und Nutzung auf eigenes Risiko
+lopsta-rouwkaart wird als experimentelle Testsoftware bereitgestellt. Prüfen Sie vor dem produktiven Einsatz die Eignung für Ihren Zweck, die Sicherheitsanforderungen, die Sicherung Ihrer Daten und die Richtigkeit der erzeugten Ausgaben. Beachten Sie die mit der Anwendung bereitgestellten Lizenzhinweise unter **Home**.
 
-### Stand
-
-Die zugrunde gelegten Lizenzhinweise haben den Stand 21. April 2026.
-
-### Charakter der Software
-
-`lopstaROUWKAART` wird als Testsoftware beziehungsweise experimentelle Version bereitgestellt. Die Software ist aus praktischer Arbeit heraus entstanden und nicht als professionell entwickeltes kommerzielles Softwareprodukt zu verstehen.
-
-### Persönlicher Hintergrund
-
-Die Software wird geteilt, weil sie in der praktischen Arbeit nützlich sein kann. Sie erhebt nicht den Anspruch, eine vollständig geprüfte, professionell gewartete Standardsoftware zu sein.
-
-### Eigenverantwortung der Nutzerinnen und Nutzer
-
-Wer `lopstaROUWKAART` nutzt, muss selbst prüfen, ob die Software für den konkreten fachlichen und technischen Einsatz geeignet ist.
-
-Zur Eigenverantwortung gehört insbesondere:
-
-- die Software vor produktiver Nutzung mit eigenen Testdaten zu prüfen,
-- die erzeugten Adressdaten und Etiketten fachlich zu kontrollieren,
-- Sicherungen des Adressordners anzulegen,
-- Sicherheitsanforderungen des eigenen Einsatzumfelds zu bewerten,
-- bei Bedarf eigene Anpassungen oder Erweiterungen vorzunehmen,
-- vor Druck oder Versand zu prüfen, ob Auswahl, Adresse und Etikettenformat korrekt sind.
-
-### Keine Gewährleistung
-
-Für `lopstaROUWKAART` wird keine Gewährleistung übernommen. Die Nutzung erfolgt auf eigenes Risiko. Eine Haftung für Schäden, Folgeschäden, Datenverluste, fehlerhafte Ausgaben oder sonstige Nachteile aus Nutzung oder Nichtnutzung der Software wird ausgeschlossen, soweit dies rechtlich zulässig ist.
-
-### Praktische Konsequenz
-
-Vor ernsthafter Nutzung sollte immer ein Testlauf erfolgen:
-
-1. Testordner mit Beispieladressen anlegen.
-2. Personen- und Firmenadresse speichern.
-3. Etikettenvorschau prüfen.
-4. HTML-Export öffnen.
-5. Ausdruck mit Testdaten kontrollieren.
-6. Erst danach reale Adressdaten produktiv verwenden.
-
+Für lopsta-rouwkaart wird keine Gewährleistung übernommen. Die Nutzung erfolgt auf eigenes Risiko. Eine Haftung für Schäden, Folgeschäden, Datenverluste, fehlerhafte Ausgaben oder sonstige Nachteile aus Nutzung oder Nichtnutzung der Software wird ausgeschlossen, soweit dies rechtlich zulässig ist.

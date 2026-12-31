@@ -19,11 +19,11 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function HelpTopic({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Box>
-      <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5 }}>
-        {title}
-      </Typography>
-      <Stack spacing={0.8}>{children}</Stack>
+    <Box component="details" sx={{ '& summary': { cursor: 'pointer', fontWeight: 600, py: 0.5 } }}>
+      <summary>{title}</summary>
+      <Stack spacing={1} sx={{ pt: 1, pb: 1, maxWidth: '80ch', overflowWrap: 'anywhere' }}>
+        {children}
+      </Stack>
     </Box>
   );
 }
@@ -110,146 +110,212 @@ export function HomePage() {
 
       <Box>
         <Typography variant="h4">lopsta-rouwkaart</Typography>
-        <Typography variant="body1" color="text.secondary">
-          Eine lokale Desktop-Anwendung zur strukturierten Sammlung und Verwaltung von Adressen für Trauerkarten bei
-          einem Todesfall.
+        <Typography color="text.secondary">
+          Adressen für Trauerkarten erfassen, den Versand vorbereiten und Etiketten oder Listen drucken.
+          Öffnen Sie ein Thema, um die Anleitung zu lesen.
         </Typography>
       </Box>
 
-      <Section title="A. Anleitung für Benutzer:innen">
-        <HelpTopic title="Wofür die Anwendung gedacht ist">
+      <Section title="In vier Schritten zum ersten Ausdruck">
+        <Box component="ol" sx={{ my: 0, pl: 3, '& li + li': { mt: 1 } }}>
+          <li>Wählen Sie beim Start einen beschreibbaren Ordner für Ihre Adressen. Verwenden Sie für den ersten Versuch Testdaten.</li>
+          <li>Klicken Sie auf das Plus in der roten Leiste. Tragen Sie mindestens den Nachnamen ein und wählen Sie <b>Speichern</b>.</li>
+          <li>Öffnen Sie das <b>Dashboard</b>. Prüfen Sie die Anschriften und wählen Sie unter <b>Etiketten vorbereiten</b> die Empfängergruppe.</li>
+          <li>Wählen Sie <b>Zur Etikettenvorschau</b>, kontrollieren Sie Vorlage und Auswahl und drucken Sie zunächst auf Normalpapier.</li>
+        </Box>
+      </Section>
+
+      <Section title="Adressen verwalten">
+        <HelpTopic title="Navigation und Adressordner">
           <Typography>
-            lopsta-rouwkaart unterstützt dabei, Adressen für Trauerkarten geordnet zu erfassen, zu prüfen, zu speichern
-            und als druckbare Etiketten auszugeben. Die Anwendung richtet sich an die konkrete Arbeit mit einem
-            Adressbestand rund um einen Todesfall.
+            Zeigen Sie mit der Maus auf ein Symbol in der roten Leiste, um seinen Namen zu sehen.
+            Von oben erreichen Sie Home, Dashboard, Bearbeiten, Drucken, Ordner öffnen, Datei öffnen und Neue Adresse.
+            Unten finden Sie Einstellungen und den Schalter zum Schließen der App.
           </Typography>
           <Typography>
-            Die App arbeitet lokal auf diesem Computer. Adressen werden nicht an einen Server übertragen. Jede Adresse
-            liegt als eigene JSON-Datei im gewählten Adressordner.
+            Unter <b>Einstellungen → Adressordner → Ordner festlegen</b> bestimmen Sie, welcher Ordner beim Start geladen wird.
+            Über das Ordnersymbol öffnen Sie einen anderen Bestand für die laufende Sitzung. Der vollständige Pfad
+            erscheint, wenn Sie im Dashboard auf den Bestandsnamen zeigen.
+          </Typography>
+          <Typography>
+            Pro Adresse liegt eine JSON-Datei im Ordner. Unterordner werden ausgelassen.
+            Im Ordnermodus landen neue Adressen im geöffneten Ordner. Öffnen Sie über das Dateisymbol eine einzelne
+            JSON-Datei, werden Änderungen an ihr im Herkunftsordner gespeichert. Eine neue Adresse wird in diesem Fall
+            im Standardordner angelegt. Laden Sie nach externen Änderungen den Bestand über den kreisförmigen Pfeil neu.
           </Typography>
         </HelpTopic>
-
-        <HelpTopic title="Erster Start und Adressordner">
+        <HelpTopic title="Suchen, bearbeiten, kopieren und löschen">
           <Typography>
-            Beim ersten Start wird ein Standard-Adressordner festgelegt. In diesem Ordner legt die Anwendung neue
-            Adressen ab und aus diesem Ordner lädt sie den Bestand.
+            Wählen Sie unter <b>Bearbeiten</b> links eine Adresse. Das Suchfeld durchsucht Dateiname, Nachname, Vorname,
+            Firma, Ort, E-Mail und Telefon unabhängig von Groß- und Kleinschreibung. Leeren Sie die Suche und schließen
+            Sie gegebenenfalls den Filter über der Liste mit dem Kreuz, um den ganzen Bestand zu sehen.
           </Typography>
           <Typography>
-            Über das Menü kann später ein anderer Ordner geöffnet werden. Alternativ lässt sich auch eine einzelne
-            JSON-Datei öffnen, wenn nur ein bestimmter Datensatz geprüft oder bearbeitet werden soll.
+            Bearbeiten Sie rechts die Felder und speichern Sie über das Diskettensymbol oder die Schaltfläche unten.
+            Mit dem Plus legen Sie einen neuen Eintrag an. Beim Speichern kann sich der Dateiname aus den Namensfeldern
+            neu ergeben. Bei gleichem Namen fügt die App eine Nummer an.
           </Typography>
           <Typography>
-            Der aktive Bestand ist die Grundlage für Bearbeitung, Suche, Dashboard und Etikettenausgabe. Deshalb sollte
-            vor größeren Änderungen geprüft werden, ob der richtige Ordner oder die richtige Datei geöffnet ist.
-          </Typography>
-        </HelpTopic>
-
-        <HelpTopic title="Adressen anlegen und auswählen">
-          <Typography>
-            Auf der Seite „Bearbeiten“ steht links die Adressliste. Ein Klick auf einen Eintrag lädt die Adresse in das
-            Formular. Mit „Neue Adresse“ wird ein leerer Datensatz erstellt. Mit „Kopieren“ kann eine vorhandene Adresse
-            als Ausgangspunkt für einen neuen Datensatz genutzt werden.
+            Beide Kopiersymbole übertragen die gerade angezeigte Anschrift als Text in die Zwischenablage, auch vor
+            dem Speichern. Fügen Sie den Text mit Strg+V ein. Es entsteht keine weitere Adressdatei.
           </Typography>
           <Typography>
-            Die Suche hilft, Einträge über Namen, Firma, Ort, E-Mail oder Telefonnummer schneller zu finden. Nach dem
-            Speichern wird die Liste aktualisiert und wieder nach Dateiname einsortiert.
+            <b>Löschen entfernt die ausgewählte Datei endgültig.</b> Prüfen Sie den Pfad im Bestätigungsdialog.
+            Mit „Abbrechen“ kehren Sie zum Formular zurück. Speichern Sie vor dem Wechseln, Neuladen oder Schließen.
+            Bei einer Rückfrage können Sie abbrechen und speichern. Beim Schließen über das Fensterkreuz kann die Rückfrage entfallen.
           </Typography>
         </HelpTopic>
-
-        <HelpTopic title="Dashboard">
+        <HelpTopic title="Pflichtfeld, Anreden und gemeinsame Anschriften">
           <Typography>
-            Klicken Sie auf eine Kennzahl, eine Prüfung oder eine Kategorie, um die passenden Adressen zu bearbeiten.
-            Hinweise zählen pro Adresse nur einmal zur Summe „Zu prüfen“. Mögliche Dubletten werden separat angezeigt.
-            Die Versandfilter lassen sich kombinieren. Die Vorschau übernimmt genau die gewählten Schalter.
+            Nur <b>Nachname</b> ist zum Speichern erforderlich, auch für Firmen. Einträge aus Leerzeichen reichen nicht.
+            Fehlende Angaben können Sie später ergänzen. Das Feld „Anrede“ bietet Herr, Frau, Familie, Eheleute, Firma
+            und ohne. „Noch offen“ lässt die Auswahl leer und erzeugt einen Hinweis.
+          </Typography>
+          <Typography>
+            Für eine frei formulierte Anschrift wählen Sie <b>ohne</b>. Tragen Sie zum Beispiel „Herrn Hans Müller und
+            Frau Dr. Henriette Mayer“ vollständig unter Nachname ein. Lassen Sie Titel und Vorname leer.
+            Ein vorhandener Vorname bleibt erhalten, bis Sie ihn löschen. Ein leeres Vornamensfeld wird bei „ohne“
+            ausgeblendet und löst keinen Hinweis aus. Das Wort „ohne“ erscheint in keiner Anschrift.
+          </Typography>
+          <Typography>
+            Auf Etiketten steht vor Titel, Vorname und Nachname nur die Anrede „Eheleute“. Bei Firma oder Firma-Zusatz
+            stehen die Firmenzeilen oben und die Kontaktperson darunter mit „z. Hd.“. Für eine Organisation ohne
+            Kontaktperson können Sie „ohne“ wählen und den Organisationsnamen allein unter Nachname eintragen.
+            Liste und Zwischenablage übernehmen die gewählte Anrede außer „ohne“.
           </Typography>
         </HelpTopic>
-
-        <HelpTopic title="Nachname und Adresshinweise">
+        <HelpTopic title="Adresshinweise und Notizen">
           <Typography>
-            Zum Speichern genügt der Nachname. Weitere Angaben können Sie später ergänzen.
-            Das Hinweispanel prüft Anrede, Vorname, Straße, Hausnummer, Postleitzahl und Ort.
-            Für die Postleitzahl erwartet es fünf Ziffern. Abweichungen verhindern das Speichern nicht.
+            Das Formular prüft Anrede, Vorname, Straße, Hausnummer, Postleitzahl und Ort. Die Hausnummer soll mit
+            einer Ziffer beginnen, die Postleitzahl aus fünf Ziffern bestehen. Abweichende Anschriften können Sie
+            trotzdem speichern. Ein Hinweis bestätigt weder einen Fehler noch die Zustellbarkeit.
           </Typography>
           <Typography>
-            Unter Einstellungen können Sie das Panel immer, nur bei Hinweisen oder nie anzeigen lassen.
-          </Typography>
-        </HelpTopic>
-
-        <HelpTopic title="Gemeinsame Anschrift">
-          <Typography>
-            Wählen Sie „Eheleute“ für eine gemeinsame Anrede. Für frei formulierte Anschriften wählen Sie „ohne“
-            und tragen beide Namen mit den gewünschten Anreden im Feld „Nachname“ ein. Lassen Sie Vorname und
-            Titel leer. Prüfen Sie vor dem Druck, ob beide Namen und die Anschrift vollständig auf das Etikett passen.
+            Unter <b>Einstellungen → Hinweispanel im Adressformular</b> wählen Sie „Immer anzeigen“,
+            „Nur bei Hinweisen“ oder „Nie anzeigen“. Standard ist „Nur bei Hinweisen“.
+            Das Ausblenden ändert weder die Prüfung im Dashboard noch die Pflicht zum Nachnamen.
+            Notizen werden in der Adressdatei gespeichert und bleiben aus Anschrift, Druck und Export heraus.
           </Typography>
         </HelpTopic>
-
-        <HelpTopic title="Personen- und Firmenadressen">
+        <HelpTopic title="Kategorien und Schalter einrichten">
           <Typography>
-            Für Personenadressen werden Titel, Vorname und Nachname zur Empfängerzeile zusammengesetzt. Das Feld
-            „Titel“ ist optional und kann leer bleiben.
+            Jede Adresse hat eine Kategorie und kann mehrere Markierungen tragen. Die Vorgaben sind Nicht zugeordnet,
+            Familie, Freund:in, Bekannte:r, Beruflicher Kontakt und Sonstige:r. Bei neuen Adressen ist „Info“ aktiv,
+            sofern eingeblendet. „Beerdigung“, „Trauerfeier“ und eigene Schalter sind zunächst aus.
           </Typography>
           <Typography>
-            Für Firmen oder Organisationen werden „Firma“ und optional „Firma-Zusatz“ genutzt. Wenn eine Firma
-            eingetragen ist, kann der Vorname leer bleiben. Die Ausgabe erzeugt dann eine passende Firmenanschrift mit
-            Ansprechpartnerzeile.
+            Öffnen Sie <b>Einstellungen → Kategorien und Schalter → Auswahl bearbeiten</b>. Benennen Sie Einträge um,
+            fügen Sie welche hinzu oder blenden Sie sie aus. Vergeben Sie innerhalb jeder Gruppe eindeutige Namen
+            und klicken Sie auf „Speichern“. Die Auswahl gilt für alle Ordner auf diesem Rechner im selben Benutzerprofil.
           </Typography>
           <Typography>
-            Straße und Hausnummer bilden die Straßenzeile. Postleitzahl und Ort bilden die Ortszeile. Diese Angaben
-            werden für Etiketten und kopierten Adresstext verwendet.
-          </Typography>
-        </HelpTopic>
-
-        <HelpTopic title="Kategorie, Markierungen und Notiz">
-          <Typography>
-            Die Kategorie beschreibt die Beziehung zur angeschriebenen Person oder Stelle, zum Beispiel Familie,
-            Freund:in, Bekannte:r, beruflicher Kontakt oder sonstiger Kontakt.
-          </Typography>
-          <Typography>
-            Unter Einstellungen können Sie Kategorien und Schalter hinzufügen, umbenennen oder ausblenden.
-            Die Vorgaben sind „Info“, „Beerdigung“ und „Trauerfeier“. Ausgeblendete Werte bleiben gespeichert.
-          </Typography>
-          <Typography>
-            Die Notiz ist für interne Hinweise gedacht. Sie wird nicht auf Etiketten ausgegeben und auch nicht in den
-            kopierten Adresstext übernommen.
-          </Typography>
-        </HelpTopic>
-
-        <HelpTopic title="Speichern und Dateien sichern">
-          <Typography>
-            Beim Speichern erstellt die Anwendung automatisch einen Dateinamen aus Name oder Firma. Wenn bereits eine
-            Datei mit gleichem Namen existiert, wird ein numerischer Zusatz verwendet.
-          </Typography>
-          <Typography>
-            Einzelne JSON-Dateien sind bewusst gewählt: Sie können einzeln geprüft, verschoben, gesichert oder bei
-            Problemen isoliert behandelt werden. Eine fehlerhafte Datei blockiert dadurch nicht automatisch den gesamten
-            Adressbestand.
-          </Typography>
-          <Typography>
-            Für eine Sicherung genügt es, den vollständigen Adressordner an einen sicheren Ort zu kopieren. Vor größeren
-            Änderungen empfiehlt sich eine Kopie des Ordners.
-          </Typography>
-        </HelpTopic>
-
-        <HelpTopic title="Drucken und exportieren">
-          <Typography>
-            Wählen Sie unter „Drucken“ eine Etikettenvorlage oder die A4-Adressliste. Kategorie und Schalter
-            gelten für Vorschau, Druck, HTML und CSV. Mehrere gesetzte Schalter müssen gemeinsam zutreffen.
-          </Typography>
-          <Typography>
-            Über „CSS hinzufügen“ können Sie eigene Vorlagen benennen und als Liste oder Etiketten einordnen.
-            Die App merkt sich die Dateipfade. „Vorlage entfernen“ lässt die Datei auf dem Rechner bestehen.
-            Die Vorgabe für das Dashboard ändern Sie unter Einstellungen.
-          </Typography>
-          <Typography>
-            HTML enthält die gewählte Druckansicht. Die Liste zeigt auch Telefonnummern und E-Mail-Adressen.
-            CSV enthält die einzelnen Adressfelder, Kontaktangaben, Kategorie und aktive Schalter ohne interne Notizen.
-            Importieren Sie CSV in Excel über „Daten → Aus Text/CSV“ mit UTF-8 und Semikolon. Wählen Sie für PLZ,
-            Hausnummer und Telefonnummern den Datentyp Text, damit führende Nullen erhalten bleiben.
+            Die erste Kategorie bleibt als Vorgabe aktiv. Ausgeblendete Kategorien bleiben an zugeordneten Adressen
+            als inaktiv erkennbar. Ausgeblendete Schalter behalten ihre gespeicherten Werte, stehen aber nicht als
+            Filter zur Verfügung. Mit „Einblenden“ machen Sie sie wieder zugänglich.
           </Typography>
         </HelpTopic>
       </Section>
 
-      <Section title="B. Lizenzhinweis und Nutzung auf eigenes Risiko">
+      <Section title="Dashboard und Versand">
+        <HelpTopic title="Prüfliste abarbeiten und Dubletten vergleichen">
+          <Typography>
+            „Adressen“ zählt die geladenen Datensätze. „Vollständig“ bedeutet, dass die Formularprüfung keine Hinweise
+            ergibt. „Zu prüfen“ zählt jede betroffene Adresse einmal, auch wenn sie in mehreren Prüfzeilen erscheint.
+            Fehlerhafte Dateien werden gesondert angezeigt. Klicken Sie dort auf den Eintrag, um Dateiname und Grund zu sehen.
+          </Typography>
+          <Typography>
+            Klicken Sie auf eine Kennzahl, eine Prüfzeile oder einen Kategorienbalken mit Treffern. Die passende
+            Auswahl öffnet sich unter „Bearbeiten“. Nach dem Speichern verschwinden korrigierte Adressen aus dem
+            jeweiligen Prüffilter. Das Kreuz über der Liste hebt den Filter auf.
+          </Typography>
+          <Typography>
+            „Mögliche Dubletten“ zählt Dateien mit gleichem Nachnamen, Vornamen, Firma, Straße, Hausnummer,
+            Postleitzahl und Ort. Vergleichen Sie die vollständigen Einträge vor dem Löschen. Die App führt sie
+            nicht automatisch zusammen. „Zuletzt bearbeitet“ öffnet eine der fünf zuletzt geänderten Dateien direkt.
+          </Typography>
+        </HelpTopic>
+        <HelpTopic title="Empfänger auswählen und Bogenanzahl verstehen">
+          <Typography>
+            „Alle“ hebt die Schalterauswahl im Dashboard auf. Setzen Sie mehrere Schalter, muss jede ausgewählte
+            Adresse alle erfüllen. Bei „Info“ und „Trauerfeier“ werden also nur Einträge mit beiden Markierungen
+            berücksichtigt. „Zur Etikettenvorschau“ überträgt die Auswahl auf die Seite „Drucken“.
+          </Typography>
+          <Typography>
+            Die Bogenanzahl ist eine Schätzung für die voreingestellte Etikettenvorlage. Bei unlesbarer CSS-Datei
+            rechnet das Dashboard mit dem Standardformat. Auf „Drucken“ können Sie zusätzlich nach einer Kategorie
+            filtern oder eine andere Vorlage wählen. Die Suche und Prüffilter aus „Bearbeiten“ gelten hier nicht.
+            <b> Unvollständige Adressen bleiben in der Ausgabe enthalten.</b>
+          </Typography>
+        </HelpTopic>
+        <HelpTopic title="Etiketten, Adresslisten und eigene Druckvorlagen">
+          <Typography>
+            Wählen Sie unter <b>Drucken → Druckvorlage</b> Etiketten mit 50 × 30 mm oder 90 × 34 mm oder die
+            A4-Adressliste. Die Liste zeigt Empfänger, Anschrift, Kontakt und Kategorie. Kontrollieren Sie vor dem
+            Druck die Trefferzahl, lange Namen, Zeilenumbrüche und die Platzierung. Vergleichen Sie den Testdruck
+            bei tatsächlicher Größe mit Ihrem Etikettenbogen.
+          </Typography>
+          <Typography>
+            Unter <b>Einstellungen → Etiketten-CSS</b> legt „CSS laden“ eine Vorgabe fest. „CSS-Template erzeugen“
+            speichert eine bearbeitbare Vorlage und aktiviert sie als Vorgabe. Für weitere Layouts wählen Sie auf
+            der Druckseite „CSS hinzufügen“, öffnen die Datei, vergeben einen Namen und wählen Etiketten oder
+            Adressliste. Listen-CSS ergänzt die Tabellengestaltung. Etiketten benötigen ein vollständiges Layout.
+          </Typography>
+          <Typography>
+            Die App merkt sich die Dateipfade. „Vorlage entfernen“ entfernt nur die Verknüpfung.
+            Bei einer unlesbaren Vorlage wählen Sie eine andere oder verknüpfen die Datei an ihrem Speicherort.
+            Verwenden Sie nur vertrauenswürdige Vorlagen. Externe Schriftarten können Internetzugriff erfordern.
+          </Typography>
+        </HelpTopic>
+        <HelpTopic title="HTML speichern, CSV in Excel öffnen und Serienbriefe erstellen">
+          <Typography>
+            „HTML speichern“ sichert die gefilterte Druckansicht. Öffnen Sie die Datei im Browser und aktivieren
+            Sie für Etiketten JavaScript. Auch durch Listen-CSS ausgeblendete Kontaktdaten können im HTML enthalten sein.
+          </Typography>
+          <Typography>
+            „CSV speichern“ exportiert die gefilterten Daten unabhängig von der Druckvorlage. Enthalten sind
+            Namensfelder, Firma, Anschrift, Telefonnummern, E-Mail, Kategorie und sichtbare Schalter als Ja oder Nein.
+            Für eine leere Auswahl sind die Ausgabeschaltflächen gesperrt.
+          </Typography>
+          <Typography>
+            Wählen Sie in Excel <b>Daten → Aus Text/CSV</b>, UTF-8 und Semikolon. Stellen Sie vor dem Laden
+            Postleitzahl, Hausnummer und Telefonnummern auf Text, damit führende Nullen erhalten bleiben.
+            Prüfen Sie internationale Rufnummern auf ein vorangestelltes Schutzapostroph. Speichern Sie die
+            Arbeitsmappe und wählen Sie sie in Word unter „Sendungen → Empfänger auswählen → Vorhandene Liste verwenden“.
+          </Typography>
+        </HelpTopic>
+      </Section>
+
+      <Section title="Datensicherung und Fehlerhilfe">
+        <HelpTopic title="Sichern und auf einen anderen Rechner übertragen">
+          <Typography>
+            Schließen Sie die App. Kopieren Sie alle verwendeten Adressordner, einzeln bearbeitete Dateien, eigene
+            CSS-Dateien und die Datei <code>lopsta-rouwkaart-settings.json</code> aus dem Benutzerprofil.
+            Unter Windows finden Sie diese normalerweise in <code>%APPDATA%\lopsta-rouwkaart</code>.
+            Die Einstellungen enthalten auch die Namen Ihrer Kategorien und Schalter.
+          </Typography>
+          <Typography>
+            Stellen Sie die Dateien bei geschlossener App wieder her. Sichern Sie vorhandene Zieldateien vor dem
+            Überschreiben. Wählen Sie bei geänderten Pfaden Ordner und CSS-Dateien erneut aus. Prüfen Sie im
+            Dashboard den Bestand und einige Zuordnungen. Bewahren Sie Adressen, Sicherungen und Exporte
+            vor unbefugtem Zugriff geschützt auf.
+          </Typography>
+        </HelpTopic>
+        <HelpTopic title="Ordner fehlt, Adresse fehlt oder Speichern scheitert">
+          <Typography>
+            Prüfen Sie den aktiven Pfad, Suchtext und Filter. Stellen Sie bei einem externen Laufwerk die Verbindung
+            her und laden Sie den Bestand neu. Prüfen Sie bei Schreibfehlern die Zugriffsrechte und den freien Platz.
+            Erscheint nach einer Umbenennung eine Warnung, prüfen Sie beide Dateien, bevor Sie eine davon löschen.
+          </Typography>
+          <Typography>
+            Fehlerhafte JSON-Dateien können Sie nach einer Sicherung außerhalb der App korrigieren.
+            Prüfen Sie insbesondere Nachname, Kategorie und Schalterwerte. Laden Sie den Ordner danach neu.
+            Die README enthält ein vollständiges Dateibeispiel. Wenn die Electron-Schnittstelle fehlt, starten
+            Sie die Desktop-App. Eine Browseransicht allein bietet keinen Zugriff auf die Adressdateien.
+          </Typography>
+        </HelpTopic>
+      </Section>
+
+      <Section title="Lizenzhinweis und Nutzung auf eigenes Risiko">
         {licenseBlocks.map((block, index) => {
           if (block.type === 'heading') {
             return (
