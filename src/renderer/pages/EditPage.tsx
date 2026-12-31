@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import {
   Alert,
@@ -73,6 +74,8 @@ export function EditPage() {
   const addresses = useAppSelector(selectFilteredAddresses);
   const dirty = useAppSelector(selectHasUnsavedChanges);
   const validationErrors = validateAddress(draft);
+  const [invalidDraft, setInvalidDraft] = useState<string | null>(null);
+  const draftKey = selectedFilePath || draft.ID;
   const salutationValid = SALUTATION_OPTIONS.includes(draft.NAME.ANREDE as (typeof SALUTATION_OPTIONS)[number]);
   const salutationHelperText = !draft.NAME.ANREDE.trim()
     ? 'Anrede ist Pflichtfeld.'
@@ -89,9 +92,10 @@ export function EditPage() {
 
   const save = async () => {
     if (validationErrors.length > 0) {
-      window.alert(validationErrors.join('\n'));
+      setInvalidDraft(draftKey);
       return;
     }
+    setInvalidDraft(null);
     await dispatch(saveDraft());
   };
 
@@ -186,6 +190,11 @@ export function EditPage() {
           </Typography>
         </Stack>
         <Divider />
+        {invalidDraft === draftKey && validationErrors.length > 0 && (
+          <Alert severity="warning" onClose={() => setInvalidDraft(null)}>
+            {validationErrors.join(' ')}
+          </Alert>
+        )}
 
         <Box sx={{ flex: 1, minHeight: 0, overflow: 'auto', p: 2 }}>
           <Stack spacing={2} sx={{ minHeight: '100%' }}>
